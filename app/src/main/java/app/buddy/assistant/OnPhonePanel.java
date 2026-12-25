@@ -113,7 +113,7 @@ final class OnPhonePanel {
 
         boolean sd = Edition.DOWNLOADED_NATIVE && OnPhone.snapdragon();
         String ran = OnPhone.ranOn(a);
-        body.addView(header(a.getString(R.string.onphone_runs_on), Edition.DOWNLOADED_NATIVE && !sd || ran.isEmpty() ? null : a.getString(R.string.onphone_ran_on, label(ran))), full());
+        body.addView(header(a.getString(R.string.onphone_runs_on), Edition.DOWNLOADED_NATIVE && !sd && !OnPhone.vulkan(a) || ran.isEmpty() ? null : a.getString(R.string.onphone_ran_on, label(ran))), full());
         // why the NPU and GPU are off: an old graphics driver, an older Snapdragon, or not a Snapdragon
         int why = OnPhone.plainOnly() ? R.string.onphone_old_driver
                 : OnPhone.qualcomm() && !OnPhone.i8mm() ? R.string.onphone_old_snapdragon : R.string.onphone_not_snapdragon;
@@ -124,14 +124,15 @@ final class OnPhonePanel {
         // (in Buddy Code it is the only engine, so its choices show before Qwen4 is downloaded too, without the NPU)
         OnPhone.Model q = sd ? null : OnPhone.model(BuddyEngine.ID);
         boolean own = !Edition.DOWNLOADED_NATIVE || q != null && OnPhone.downloaded(a, q) && OnPhone.buddyEngine(a, q);
-        String picked = sd || own ? OnPhone.device(a) : "cpu";
+        boolean vk = OnPhone.vulkan(a);
+        String picked = sd || own || vk ? OnPhone.device(a) : "cpu";
         LinearLayout box = row(a);
         box.setPaddingRelative(dp(a, 4), dp(a, 4), dp(a, 4), dp(a, 4));
         box.setBackground(rounded(a, CARD, 16));
         for (Object[] o : devs) {
             String id = (String) o[0];
             if (!Edition.DOWNLOADED_NATIVE && "npu".equals(id)) continue;
-            boolean on = id.equals(picked), off = !on && !sd && !(own ? !"npu".equals(id) : "cpu".equals(id));
+            boolean on = id.equals(picked), off = !on && !sd && !(own || vk ? !"npu".equals(id) : "cpu".equals(id));
             LinearLayout cell = column(a);
             cell.setGravity(Gravity.CENTER_HORIZONTAL);
             cell.setPaddingRelative(dp(a, 2), dp(a, 9), dp(a, 2), dp(a, 8));
@@ -156,7 +157,7 @@ final class OnPhonePanel {
             box.addView(cell, weight1());
         }
         body.addView(box, full());
-        TextView ri = text(a, own ? a.getString(R.string.onphone_runs_on_own) : !sd ? a.getString(why) : a.getString(R.string.onphone_runs_on_info), 12, MUTED);
+        TextView ri = text(a, own ? a.getString(R.string.onphone_runs_on_own) : vk ? "GPU uses Vulkan. Try it: CPU can be faster. NPU does not work with this chip." : !sd ? a.getString(why) : a.getString(R.string.onphone_runs_on_info), 12, MUTED);
         ri.setPaddingRelative(dp(a, 4), dp(a, 8), dp(a, 4), 0);
         body.addView(ri, full());
 
@@ -166,6 +167,12 @@ final class OnPhonePanel {
         LinearLayout.LayoutParams tgp = full();
         tgp.topMargin = dp(a, 16);
         body.addView(tg, tgp);
+
+        android.widget.Button more = new android.widget.Button(a);
+        more.setText("Import GGUF & local AI settings");
+        more.setOnClickListener(v -> a.startActivity(new android.content.Intent(a, LocalAiActivity.class)));
+        body.addView(more, full());
+        LocalAiActivity.load(a);
 
         if (OnPhone.warmable(a)) { // Qwen4 on the GPU: is a new chat ready to start, and how warm the phone may get
             body.addView(header(a.getString(R.string.onphone_qwen_section), null), full());

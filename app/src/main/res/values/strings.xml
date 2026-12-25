@@ -3588,4 +3588,5 @@
     <string name="maint_gap">The last check was too long ago to tell how fast Buddy grows.</string>
     <!-- Before a date and the size Buddy had then: the last time it was measured. -->
     <string name="maint_read">Last check</string>
+    <string name="onphone_imported" translatable="false">Imported from your phone.</string>
 </resources>

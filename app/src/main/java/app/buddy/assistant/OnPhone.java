@@ -125,7 +125,7 @@ final class OnPhone {
         return m.url.startsWith("http://127.0.0.1:") || m.url.startsWith("http://localhost:");
     }
 
-    static final Model[] MODELS = {
+    static Model[] MODELS = {
             new Model("gemma-4-e2b", "Gemma 4 E2B", "google/gemma-4-E2B-it-qat-q4_0-gguf",
                     "675cff42a74c774d6cb76f76d8eacb49b48c9b93", "gemma-4-E2B_q4_0-it.gguf", 3349516256L,
                     "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", "Apache-2.0",
@@ -169,11 +169,12 @@ final class OnPhone {
     }
 
     static Model model(String id) {
+        LocalAiActivity.load(BuddyApp.context());
         for (Model m : MODELS) if (m.id.equals(id)) return m;
         return null;
     }
 
-    private static File dir(Context c) {
+    static File dir(Context c) {
         return new File(Linux.root(c), "root/.buddy/onphone");
     }
 
@@ -199,6 +200,11 @@ final class OnPhone {
      * A Snapdragon phone: the build with the Adreno GPU and Hexagon NPU. Others get the plain build (CPU), and so does
      * a Snapdragon phone whose graphics driver is too old for that build (see oldDriver).
      */
+    /** The bundled Vulkan engine, for the GPU of non-Snapdragon phones. */
+    static boolean vulkan(Context c) {
+        return !snapdragon() && new File(c.getApplicationInfo().nativeLibraryDir, "libllama-server-vk.so").isFile();
+    }
+
     static boolean snapdragon() {
         return snapdragonChip() && !plainOnly();
     }
@@ -279,6 +285,7 @@ final class OnPhone {
     }
 
     static List<Model> downloaded(Context c) {
+        LocalAiActivity.load(c);
         List<Model> out = new ArrayList<>();
         for (Model m : MODELS) if (downloaded(c, m)) out.add(m);
         return out;
@@ -515,7 +522,7 @@ final class OnPhone {
             }
             JSONArray models = new JSONArray();
             for (Model m : have) {
-                models.put(new JSONObject().put("id", m.id).put("name", m.name).put("window", buddyEngine(c, m) ? BuddyEngine.CONTEXT : m.context)
+                models.put(new JSONObject().put("id", m.id).put("name", m.name).put("window", buddyEngine(c, m) ? BuddyEngine.CONTEXT : LocalAiActivity.context(c, m))
                         .put("efforts", new JSONArray()));
             }
             synchronized (Providers.class) { // (as Providers itself changes them: the relay reads them meanwhile)
@@ -891,7 +898,7 @@ final class OnPhone {
             if (err != null) return "The engine couldn't be downloaded: " + err;
         }
         if (snapdragon()) shim(c);
-        String pick = snapdragon() ? device(c) : "cpu"; // the plain build has the CPU only
+        String pick = snapdragon() || vulkan(c) ? device(c) : "cpu"; // the plain build has the CPU only
         List<String> order = new ArrayList<>();
         if (!"auto".equals(pick)) order.add(pick);
         else {
@@ -903,7 +910,7 @@ final class OnPhone {
         }
         StringBuilder why = new StringBuilder();
         for (String d : order) {
-            if (!snapdragon() && !"cpu".equals(d)) continue; // the plain build has the CPU only
+            if (!snapdragon() && !"cpu".equals(d) && !("gpu".equals(d) && "gpu".equals(pick) && vulkan(c))) continue; // the plain build has the CPU only
             String err = start(c, m, d);
             if (err == null) {
                 sp(c).edit().putString("ran_on", d).putString("ran_on_auto", d).apply();
@@ -1006,7 +1013,9 @@ final class OnPhone {
         for (int i = 0; i < DEV.length; i += 2) if (DEV[i].equals(device)) dev = DEV[i + 1];
         List<String> cmd = new ArrayList<>();
         cmd.add("/system/bin/linker64"); // Android runs a downloaded program only through its own loader
-        cmd.add(new File(engine, "bin/llama-server").getAbsolutePath());
+        boolean vk = "gpu".equals(device) && vulkan(c);
+        cmd.add(vk ? c.getApplicationInfo().nativeLibraryDir + "/libllama-server-vk.so"
+                : new File(engine, "bin/llama-server").getAbsolutePath());
         String[] args = {"-m", new File(dir(c), "models/" + m.file).getAbsolutePath(), "--host", "127.0.0.1",
                 "--port", String.valueOf(PORT), "--jinja", "-c", String.valueOf(m.context), "-np", "1",
                 "--alias", m.id, "--no-webui",
@@ -1025,7 +1034,9 @@ final class OnPhone {
         // program's folder or the current one, and through linker64 the program's folder is /system/bin (issue #67:
         // "no backends are loaded" on a Pixel)
         ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true).directory(new File(engine, "lib"));
+        if (vk) dev = "Vulkan0";
         java.util.Collections.addAll(pb.command(), "-dev", dev, "-ngl", "none".equals(dev) ? "0" : "99");
+        pb.command().addAll(LocalAiActivity.args(c));
         String lib = new File(engine, "lib").getAbsolutePath();
         // /vendor/lib64 has the GPU's and the NPU's libraries (libOpenCL, libcdsprpc). The system's own folder comes
         // before it: some phones keep an older libc++.so in /vendor/lib64, and with that folder first the system's

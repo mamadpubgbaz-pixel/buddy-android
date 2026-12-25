@@ -163,6 +163,7 @@
             android:name=".OnPhoneActivity"
             android:exported="false" />
 
+        <activity android:name=".LocalAiActivity" android:exported="false" />
         <activity
             android:name=".AddConnectionActivity"
             android:exported="false" />
