@@ -98,7 +98,7 @@ android {
     productFlavors {
         create("github") {
             dimension = "store"
-            applicationId = editionId("github")
+            applicationId = "app.buddy.assistant.gguf" // installs next to the original
             minSdk = editionMinSdk("github")
             signingConfig = signingConfigs.findByName("release")
         }

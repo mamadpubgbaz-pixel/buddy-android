@@ -11,7 +11,7 @@ package app.buddy.assistant;
  */
 final class FixedPort {
     /** Outside the range Wireless debugging picks from, and none of Buddy's other ports. */
-    static final int PORT = 8774;
+    static final int PORT = 8874;
     private static final String HERE = "127.0.0.1:" + PORT;
 
     private FixedPort() {
