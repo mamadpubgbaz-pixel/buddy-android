@@ -497,6 +497,13 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
         }), topGap(8));
         TextView sn = text(this, getString(R.string.setup_surface_note), 13, MUTED);
         ap.addView(sn, topGap(8));
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            android.app.LocaleManager lm = getSystemService(android.app.LocaleManager.class);
+            String lang = getResources().getConfiguration().getLocales().get(0).getLanguage();
+            ap.addView(fieldLabel("Language / زبان", null), topGap(18));
+            ap.addView(segmented(this, new String[][]{{"en", "English"}, {"fa", "فارسی"}}, "fa".equals(lang) ? "fa" : "en", false,
+                    v -> lm.setApplicationLocales(android.os.LocaleList.forLanguageTags(v))), topGap(8));
+        }
         // Buddy's look: the drawn face, or a picture the user picks (issue #10)
         boolean own = Face.picture(this) != null;
         ap.addView(fieldLabel(getString(R.string.setup_face), null), topGap(18));
