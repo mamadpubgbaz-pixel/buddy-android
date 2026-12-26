@@ -25,6 +25,7 @@ jobs:
           NDK="$ANDROID_HOME/ndk/27.2.12479018"
           TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
           git clone -q --depth 1 -b b12800 https://github.com/ggml-org/llama.cpp /tmp/llama
+          git -C /tmp/llama apply "$GITHUB_WORKSPACE/tools/mali-vulkan.patch"
           git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers /tmp/vkh
           git clone -q --depth 1 https://github.com/KhronosGroup/SPIRV-Headers /tmp/spvh
           cmake -S /tmp/spvh -B /tmp/spvh/build -DCMAKE_INSTALL_PREFIX=/tmp/spv

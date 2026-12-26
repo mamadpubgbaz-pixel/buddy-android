@@ -27,6 +27,15 @@ public final class LocalAiActivity extends Activity {
         return c.getSharedPreferences("localai", MODE_PRIVATE);
     }
 
+    /** Recommended for a phone with 4 big cores and 8 GB (POCO X3 GT): written once, then yours to change. */
+    static void preset(Context c) {
+        if (sp(c).getBoolean("preset_v1", false)) return;
+        sp(c).edit().putString("-c", "32768").putString("-t", "4").putString("-fa", "on")
+                .putString("-ctk", "q8_0").putString("-ctv", "q8_0")
+                .putBoolean("--mlock", false).putBoolean("--no-mmap", false).putBoolean("preset_v1", true).apply();
+        OnPhone.setThink(c, true);
+    }
+
     static List<String> args(Context c) {
         List<String> out = new ArrayList<>();
         for (String[] o : OPTS) {
