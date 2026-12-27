@@ -612,7 +612,7 @@ final class CodexLive {
             return;
         }
         if (gemini != null) { // Gemini answers by itself, and hands work over with do_on_phone (see phoneTask)
-            ChatHub.get(app).note(s, Bubble.Kind.STEP, "🎙 " + words);
+            ChatHub.get(app).note(s, Kind.STEP, "🎙 " + words);
             awaiting = false; // the voice answers by itself
             status();
             return;
@@ -752,7 +752,7 @@ final class CodexLive {
         boolean on = !gemini.sharing();
         gemini.setSharing(on);
         log("screen sharing " + (on ? "on" : "off"));
-        ChatHub.get(app).note(ses, Bubble.Kind.STEP,
+        ChatHub.get(app).note(ses, Kind.STEP,
                 on ? "Screen sharing on: Google receives pictures of your screen." : "Screen sharing off.");
         notifyLive();
         status();
@@ -771,11 +771,11 @@ final class CodexLive {
         if (cardWaiting(s)) return "Not started: Buddy is waiting for the user's own answer first.";
         // The user's words come in a moment after the request: the chat gets the task itself, as said by the voice.
         log("task from voice: " + clip(task, 200));
-        ChatHub.get(app).note(s, Bubble.Kind.STEP, "🎙 " + task);
+        ChatHub.get(app).note(s, Kind.STEP, "🎙 " + task);
         String err = ChatHub.get(app).send(s, task);
         if (err != null) {
             log("task failed: " + err);
-            ChatHub.get(app).note(s, Bubble.Kind.ERROR, err);
+            ChatHub.get(app).note(s, Kind.ERROR, err);
             return "That didn't start: " + err;
         }
         awaiting = true;
@@ -811,7 +811,7 @@ final class CodexLive {
                 String text = clean(saying);
                 saying.setLength(0);
                 if (!text.isEmpty()) {
-                    ChatHub.get(app).note(ses, Bubble.Kind.BUDDY, VOICE_MARK + text);
+                    ChatHub.get(app).note(ses, Kind.BUDDY, VOICE_MARK + text);
                     if (heard.length() == 0) for (Ui u : new ArrayList<>(uis)) u.onLine("");
                 }
                 status();
