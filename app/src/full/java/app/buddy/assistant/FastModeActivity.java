@@ -38,17 +38,23 @@ public final class FastModeActivity extends Activity {
         go.setText("Start (come back here to stop)");
         out = new TextView(this);
         out.setText(log);
+        Switch sz = new Switch(this);
+        sz.setText("Use Shizuku");
         go.setOnClickListener(v -> {
             String g = goal.getText().toString().trim();
             if (g.isEmpty() || busy) return;
-            if (ScreenService.get() == null) { out.setText("Turn on Buddy Local's accessibility service first."); return; }
+            boolean shell = sz.isChecked();
+            String need = shell ? ShizukuShell.ready() : null;
+            if (need != null) { out.setText(need); return; }
+            if (!shell && ScreenService.get() == null) { out.setText("Turn on Buddy Local's accessibility service first."); return; }
             stop = false;
             busy = true;
             android.content.Context app = getApplicationContext();
             moveTaskToBack(true);
-            new Thread(() -> run(app, g)).start();
+            new Thread(() -> run(app, g, shell)).start();
         });
         box.addView(goal);
+        box.addView(sz);
         box.addView(go);
         box.addView(out);
         ScrollView s = new ScrollView(this);
@@ -63,7 +69,7 @@ public final class FastModeActivity extends Activity {
         out.setText(log);
     }
 
-    private static void run(android.content.Context c, String goal) {
+    private static void run(android.content.Context c, String goal, boolean shell) {
         log = "";
         try {
             List<OnPhone.Model> models = OnPhone.downloaded(c);
@@ -75,14 +81,16 @@ public final class FastModeActivity extends Activity {
             for (int step = 1; step <= 20 && !stop; step++) {
                 Thread.sleep(700);
                 ScreenService svc = ScreenService.get();
-                if (svc == null) break;
+                if (!shell && svc == null) break;
                 List<AccessibilityNodeInfo> nodes = new ArrayList<>();
                 StringBuilder screen = new StringBuilder();
-                walk(svc.getRootInActiveWindow(), nodes, screen);
+                List<int[]> points = new ArrayList<>();
+                if (shell) ShizukuShell.screen(points, screen);
+                else walk(svc.getRootInActiveWindow(), nodes, screen);
                 JSONObject a = ask(m.id, "GOAL: " + goal + "\nDONE SO FAR:" + history + "\nSCREEN:\n" + screen);
                 log += step + ". " + a + "\n";
                 if (stop || "done".equals(a.getString("tool"))) break;
-                boolean ok = act(svc, a, nodes);
+                boolean ok = shell ? ShizukuShell.act(c, a, points) : act(svc, a, nodes);
                 history += "\n" + a + (ok ? " ok" : " failed");
                 if (history.length() > 400) history = history.substring(history.length() - 400);
             }

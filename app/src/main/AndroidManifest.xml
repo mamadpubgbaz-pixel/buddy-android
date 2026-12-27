@@ -45,6 +45,8 @@
         </intent>
     </queries>
 
+    <uses-permission android:name="moe.shizuku.manager.permission.API_V23" />
+
     <application
         android:name=".BuddyApp"
         android:localeConfig="@xml/locales_config"
@@ -164,6 +166,9 @@
             android:exported="false" />
 
         <activity android:name=".LocalAiActivity" android:exported="false" />
+        <provider android:name="rikka.shizuku.ShizukuProvider" android:authorities="${applicationId}.shizuku"
+            android:multiprocess="false" android:enabled="true" android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
         <activity android:name=".FastModeActivity" android:exported="false" />
         <activity
             android:name=".AddConnectionActivity"
