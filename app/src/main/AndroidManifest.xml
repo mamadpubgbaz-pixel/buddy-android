@@ -164,6 +164,7 @@
             android:exported="false" />
 
         <activity android:name=".LocalAiActivity" android:exported="false" />
+        <activity android:name=".FastModeActivity" android:exported="false" />
         <activity
             android:name=".AddConnectionActivity"
             android:exported="false" />

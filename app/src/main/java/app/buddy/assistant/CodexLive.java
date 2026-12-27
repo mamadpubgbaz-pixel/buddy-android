@@ -92,6 +92,8 @@ final class CodexLive {
     private static Context app;
     private static Sessions.Session ses;
     private static WebView web;
+    /** The call, when it goes to Gemini Live with the user's own key (voice and screen share) instead of Codex. */
+    private static GeminiLive gemini;
     private static volatile String thread;
     private static boolean connected;
     private static long started, lastActivity;
@@ -111,7 +113,7 @@ final class CodexLive {
 
     /** Whether a chat can go live: any agent's chat, with Codex signed in (the call goes through it). */
     static boolean available(Context c, Sessions.Session s) {
-        return s != null && SetupState.planSignedIn(c, "codex");
+        return s != null && (GeminiLive.hasKey(c) || SetupState.planSignedIn(c, "codex"));
     }
 
     static boolean on() {
@@ -206,6 +208,9 @@ final class CodexLive {
     static String start(Context c, Sessions.Session s) {
         if (!available(c, s)) return c.getString(R.string.dictation_codex_sign_in);
         if (!Voice.micAllowed(c)) return c.getString(R.string.voice_mic_needed);
+        boolean useGemini = GeminiLive.hasKey(c);
+        BuddyService service = BuddyService.get();
+        if (useGemini && service == null) return "Turn on Buddy's accessibility service first.";
         if (ses != null) end(null);
         Voice.stopListening();
         Voice.stopSpeaking();
@@ -221,13 +226,17 @@ final class CodexLive {
         pending.clear();
         if (BuddyCore.get().localScreen() == null && !Prefs.accessWanted(app))
             CoreService.need(app, CoreService.Why.LIVE, CALL, title());
+        lastHeard = 0;
         try {
-            openPage();
+            if (useGemini) startGemini(service);
+            else openPage();
         } catch (Exception e) {
             log("start failed: " + e);
             ses = null;
             CoreService.release(app, CoreService.Why.LIVE, CALL);
-            return c.getString(R.string.dictation_chatgpt_start_failed, e.getMessage());
+            gemini = null;
+            return useGemini ? "Gemini Live didn't start: " + e.getMessage()
+                    : c.getString(R.string.dictation_chatgpt_start_failed, e.getMessage());
         }
         screenOff = new BroadcastReceiver() {
             @Override
@@ -267,6 +276,10 @@ final class CodexLive {
             u.onStatus(null);
         }
         stopCapture();
+        if (gemini != null) {
+            gemini.stop();
+            gemini = null;
+        }
         if (web != null) {
             final WebView w = web;
             web = null;
@@ -325,7 +338,8 @@ final class CodexLive {
             if (ses == null) return;
             long now = SystemClock.elapsedRealtime();
             if (!connected && now - started > CONNECT_MS) {
-                end(app.getString(R.string.dictation_chatgpt_no_connect, app.getString(R.string.dictation_stage_connecting)));
+                end(gemini != null ? "Gemini Live didn't connect."
+                        : app.getString(R.string.dictation_chatgpt_no_connect, app.getString(R.string.dictation_stage_connecting)));
                 return;
             }
             if (!sent && heard.length() > 0 && now - lastHeard > PAUSE_MS) utterance("pause");
@@ -367,13 +381,13 @@ final class CodexLive {
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
         Notification n = new Notification.Builder(app, RunNotices.CHANNEL)
                 .setSmallIcon(R.drawable.ic_launcher_monochrome)
-                .setContentTitle(title())
-                .setContentText(ses.label())
+                .setContentTitle(app.getString(R.string.live_notification_title, ses.brainName()))
+                .setContentText(sharing() ? "Sharing your screen · " + ses.label() : ses.label())
                 .setContentIntent(open)
                 .addAction(endAction())
                 .setOngoing(true)
                 .setUsesChronometer(true)
-                .setWhen(System.currentTimeMillis())
+                .setWhen(System.currentTimeMillis() - (SystemClock.elapsedRealtime() - started))
                 .build();
         try {
             app.getSystemService(NotificationManager.class).notify(NOTIFICATION_ID, n);
@@ -462,6 +476,14 @@ final class CodexLive {
 
     private static void tell(String text) {
         lastActivity = SystemClock.elapsedRealtime();
+        if (gemini != null) {
+            if (!connected) pending.add(text);
+            else {
+                log("to voice: " + clip(text, 200));
+                gemini.say(text);
+            }
+            return;
+        }
         if (!connected || thread == null) {
             log("to voice (queued): " + clip(text, 200));
             pending.add(text);
@@ -513,27 +535,7 @@ final class CodexLive {
             case "thread/realtime/transcript/delta": {
                 final boolean user = !"assistant".equals(p.optString("role"));
                 final String d = p.optString("delta");
-                main.post(() -> {
-                    if (ses == null) return;
-                    long now = SystemClock.elapsedRealtime();
-                    lastActivity = now;
-                    if (user) {
-                        if (sent) { // a new utterance
-                            sent = false;
-                            heard.setLength(0);
-                        }
-                        heard.append(d);
-                        lastHeard = now;
-                    } else {
-                        saying.append(d);
-                    }
-                    // the voice's words are marked as in the chat: in the bar's one line they looked like the
-                    // user's own, as if the speech recognition had picked up the reply (issue #65)
-                    String line = clean(user ? heard : saying);
-                    if (!user && !line.isEmpty()) line = VOICE_MARK + line;
-                    for (Ui u : new ArrayList<>(uis)) u.onLine(line);
-                    status();
-                });
+                main.post(() -> transcript(user, d));
                 break;
             }
             case "thread/realtime/transcript/done": {
@@ -571,6 +573,29 @@ final class CodexLive {
         }
     }
 
+    /** A few more words heard from the user, or said by the voice (main thread). */
+    private static void transcript(boolean user, String d) {
+        if (ses == null) return;
+        long now = SystemClock.elapsedRealtime();
+        lastActivity = now;
+        if (user) {
+            if (sent) { // a new utterance
+                sent = false;
+                heard.setLength(0);
+            }
+            heard.append(d);
+            lastHeard = now;
+        } else {
+            saying.append(d);
+        }
+        // the voice's words are marked as in the chat: in the bar's one line they looked like the
+        // user's own, as if the speech recognition had picked up the reply (issue #65)
+        String line = clean(user ? heard : saying);
+        if (!user && !line.isEmpty()) line = VOICE_MARK + line;
+        for (Ui u : new ArrayList<>(uis)) u.onLine(line);
+        status();
+    }
+
     /** The user finished saying something (main thread): it goes to the chat, as if typed. */
     private static void utterance(String why) {
         Sessions.Session s = ses;
@@ -583,6 +608,12 @@ final class CodexLive {
         for (Ui u : new ArrayList<>(uis)) u.onLine("");
         if (answerCard(s, words)) {
             awaiting = false;
+            status();
+            return;
+        }
+        if (gemini != null) { // Gemini answers by itself, and hands work over with do_on_phone (see phoneTask)
+            ChatHub.get(app).note(s, Bubble.Kind.STEP, "🎙 " + words);
+            awaiting = false; // the voice answers by itself
             status();
             return;
         }
@@ -681,6 +712,130 @@ final class CodexLive {
         return s.toString().replaceAll("\\s+", " ").trim();
     }
 
+    private static void nowConnected() {
+        if (ses == null || connected) return; // reported by more than one event
+        connected = true;
+        lastActivity = SystemClock.elapsedRealtime();
+        List<String> waiting = new ArrayList<>(pending);
+        pending.clear();
+        for (String t : waiting) tell(t);
+        ChatHub.get(app).changed();
+        status();
+    }
+
+    /** Loudness for the bar's waveform (0..1); voice: the voice is audible. */
+    private static void showLevel(float v, boolean voice) {
+        if (voice) lastAudible = SystemClock.elapsedRealtime();
+        if (voice != audible) {
+            audible = voice;
+            // the voice's level dips between words: Speaking… holds a moment instead of flickering
+            if (!voice) main.postDelayed(CodexLive::status, SPEAKING_HOLD_MS + 50);
+            log("voice " + (voice ? "audible" : "quiet"));
+            status();
+        }
+        for (Ui u : new ArrayList<>(uis)) u.onLevel(v);
+    }
+
+    // ------------------------------------------------------------------ Gemini Live
+
+    /** The call can share the screen (the live bar's button). */
+    static boolean geminiCall() {
+        return gemini != null && connected;
+    }
+
+    static boolean sharing() {
+        return gemini != null && gemini.sharing();
+    }
+
+    static void toggleShare() {
+        if (gemini == null || ses == null) return;
+        boolean on = !gemini.sharing();
+        gemini.setSharing(on);
+        log("screen sharing " + (on ? "on" : "off"));
+        ChatHub.get(app).note(ses, Bubble.Kind.STEP,
+                on ? "Screen sharing on: Google receives pictures of your screen." : "Screen sharing off.");
+        notifyLive();
+        status();
+    }
+
+    private static boolean cardWaiting(Sessions.Session s) {
+        BuddyService svc = BuddyService.get();
+        Bubble b = svc == null ? null : svc.bubble();
+        return b != null && b.pendingChat() == s;
+    }
+
+    /** Gemini asks for work on the phone. Only just after the user spoke: never on the screen's say-so alone. */
+    private static String phoneTask(String task) {
+        Sessions.Session s = ses;
+        if (s == null) return "The call ended.";
+        if (cardWaiting(s)) return "Not started: Buddy is waiting for the user's own answer first.";
+        // The user's words come in a moment after the request: the chat gets the task itself, as said by the voice.
+        log("task from voice: " + clip(task, 200));
+        ChatHub.get(app).note(s, Bubble.Kind.STEP, "🎙 " + task);
+        String err = ChatHub.get(app).send(s, task);
+        if (err != null) {
+            log("task failed: " + err);
+            ChatHub.get(app).note(s, Bubble.Kind.ERROR, err);
+            return "That didn't start: " + err;
+        }
+        awaiting = true;
+        status();
+        return "Started. The result comes later in a [Phone agent] message.";
+    }
+
+    private static void startGemini(BuddyService service) throws Exception {
+        String key = Secrets.get(app, GeminiLive.KEY);
+        if (key == null) throw new Exception("the saved key can't be read; add it again in Settings");
+        gemini = new GeminiLive(service, key, GeminiLive.model(app), new GeminiLive.Listener() {
+            @Override
+            public void onReady() {
+                nowConnected();
+            }
+
+            @Override
+            public void onHeard(String delta) {
+                transcript(true, delta);
+            }
+
+            @Override
+            public void onSaid(String delta) {
+                awaiting = false;
+                transcript(false, delta);
+            }
+
+            @Override
+            public void onTurnDone() {
+                if (ses == null) return;
+                // with a card waiting, only a real pause ends the answer: "yes, but…" must not approve at "yes"
+                if (!cardWaiting(ses)) utterance("turn done");
+                String text = clean(saying);
+                saying.setLength(0);
+                if (!text.isEmpty()) {
+                    ChatHub.get(app).note(ses, Bubble.Kind.BUDDY, VOICE_MARK + text);
+                    if (heard.length() == 0) for (Ui u : new ArrayList<>(uis)) u.onLine("");
+                }
+                status();
+            }
+
+            @Override
+            public String onTask(String task) {
+                return phoneTask(task);
+            }
+
+            @Override
+            public void onLevel(float level, boolean voice) {
+                showLevel(level, voice);
+            }
+
+            @Override
+            public void onFailed(String why) {
+                log("gemini failed: " + why);
+                if (gemini != null) end("Gemini Live: " + why);
+            }
+        });
+        gemini.start();
+    }
+
     // ------------------------------------------------------------------ the call (WebView)
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -728,16 +883,7 @@ final class CodexLive {
             @JavascriptInterface
             public void level(float v, boolean voice) {
                 main.post(() -> {
-                    if (web != mine) return;
-                    if (voice) lastAudible = SystemClock.elapsedRealtime();
-                    if (voice != audible) {
-                        audible = voice;
-                        // the voice's level dips between words: Speaking… holds a moment instead of flickering
-                        if (!voice) main.postDelayed(CodexLive::status, SPEAKING_HOLD_MS + 50);
-                        CodexLive.log("voice " + (voice ? "audible" : "quiet"));
-                        status();
-                    }
-                    for (Ui u : new ArrayList<>(uis)) u.onLevel(v);
+                    if (web == mine) showLevel(v, voice);
                 });
             }
 
@@ -750,14 +896,7 @@ final class CodexLive {
             @JavascriptInterface
             public void connected() {
                 main.post(() -> {
-                    if (web != mine || connected) return; // reported by more than one event
-                    connected = true;
-                    lastActivity = SystemClock.elapsedRealtime();
-                    List<String> waiting = new ArrayList<>(pending);
-                    pending.clear();
-                    for (String t : waiting) tell(t);
-                    ChatHub.get(app).changed();
-                    status();
+                    if (web == mine) nowConnected();
                 });
             }
 

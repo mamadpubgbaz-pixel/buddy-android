@@ -1168,6 +1168,7 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
             });
             vc.addView(voices, topGap(8));
         }
+        geminiLiveRows(vc);
         vc.addView(fieldLabel(getString(R.string.setup_languages), Voice.languageName(Prefs.voiceLang(this))), topGap(16));
         TextView lh = text(this, getString(R.string.setup_languages_hint), 13, MUTED);
         vc.addView(lh, topGap(4));
@@ -1934,6 +1935,49 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
      * ElevenLabs as the voice (issue #98): Sign in (ElevenLabs' own sign-in makes a key), or paste a key; once signed
      * in, the voice and Sign out.
      */
+    /** Live voice and screen share through Gemini: the user's own Google AI Studio key, kept encrypted. */
+    private void geminiLiveRows(LinearLayout vc) {
+        boolean has = GeminiLive.hasKey(this);
+        vc.addView(fieldLabel("Gemini Live", null), topGap(16));
+        vc.addView(text(this, has ? "Key saved. The live button uses Gemini: voice and screen share."
+                : "Add a Google AI Studio key for live voice and screen share.", 13, MUTED), topGap(4));
+        Button key = button(this, has ? "Remove Gemini key" : "Add Gemini key", !has);
+        key.setOnClickListener(v -> {
+            if (has) {
+                Secrets.remove(this, GeminiLive.KEY);
+                render();
+                return;
+            }
+            android.widget.EditText input = new android.widget.EditText(this);
+            input.setSingleLine(true);
+            input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            input.setHint("Paste the key");
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("Gemini Live key")
+                    .setView(input)
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(android.R.string.ok, (d, w) -> {
+                        String value = input.getText().toString().trim();
+                        if (value.isEmpty()) return;
+                        try {
+                            Secrets.put(this, GeminiLive.KEY, value);
+                        } catch (Exception e) {
+                            android.widget.Toast.makeText(this, "Couldn't save the key: " + e.getMessage(),
+                                    android.widget.Toast.LENGTH_LONG).show();
+                        }
+                        render();
+                    })
+                    .show();
+        });
+        vc.addView(key, topGap(8));
+        if (has) {
+            vc.addView(segmented(this, GeminiLive.MODELS, GeminiLive.model(this), false, v -> {
+                GeminiLive.setModel(this, v);
+                render();
+            }), topGap(8));
+        }
+    }
+
     private void elevenLabsRows(LinearLayout vc) {
         if (!ElevenLabs.signedIn(this)) {
             boolean busy = ElevenLabs.signingIn();

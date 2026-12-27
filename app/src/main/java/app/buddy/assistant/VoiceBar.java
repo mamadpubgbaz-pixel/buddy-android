@@ -244,6 +244,17 @@ final class VoiceBar extends LinearLayout {
             LayoutParams ep = new LayoutParams(LayoutParams.WRAP_CONTENT, dp(c, 34));
             ep.setMarginStart(dp(c, 8));
             ep.setMarginEnd(dp(c, 4));
+            share = button(c, "Share screen", false);
+            share.setMinHeight(dp(c, 34));
+            share.setMinimumHeight(dp(c, 34));
+            share.setMinWidth(0);
+            share.setMinimumWidth(0);
+            share.setPaddingRelative(dp(c, 10), 0, dp(c, 10), 0);
+            share.setVisibility(GONE); // (Gemini Live only)
+            share.setOnClickListener(v -> CodexLive.toggleShare());
+            LayoutParams shp = new LayoutParams(LayoutParams.WRAP_CONTENT, dp(c, 34));
+            shp.setMarginStart(dp(c, 6));
+            row.addView(share, shp);
             row.addView(end, ep);
             addView(row, full());
             setBackground(outlined(c, CARD, 26, ERR, 1));
@@ -289,10 +300,18 @@ final class VoiceBar extends LinearLayout {
     /** A live call's status (Listening…, Speaking…): shown beside the timer, the waveform stays live. */
     void setLiveStatus(String s) {
         liveStatus = s;
+        if (share != null) {
+            share.setVisibility(CodexLive.geminiCall() ? VISIBLE : GONE);
+            boolean on = CodexLive.sharing();
+            share.setText(on ? "Stop sharing" : "Share screen");
+            share.setTextColor(on ? ERR : TEXT);
+            share.setBackground(rounded(getContext(), on ? ERR_SOFT : CARD2, 10));
+        }
         tick();
     }
 
     private String liveStatus;
+    private android.widget.Button share;
 
     void setHeard(String t) {
         heard.setText(t);
