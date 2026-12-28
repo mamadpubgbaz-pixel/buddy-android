@@ -390,6 +390,15 @@ public class BackgroundActivity extends Screen {
                     ask.setVisibility(on ? View.VISIBLE : View.GONE);
                 }));
         commands.addView(ask);
+        // Shizuku: phone commands without background mode, when the Shizuku app is running and allows Buddy
+        commands.addView(infoSwitchRow(this, getString(R.string.background_shizuku_switch), getString(R.string.background_shizuku_short),
+                getString(R.string.background_shizuku_info), ShizukuShell.on(this), on -> {
+                    ShizukuShell.set(this, on);
+                    if (on) {
+                        String need = ShizukuShell.ready();
+                        if (need != null) android.widget.Toast.makeText(this, need, android.widget.Toast.LENGTH_LONG).show();
+                    }
+                }));
         commands.addView(infoSwitchRow(this, getString(R.string.background_install), getString(R.string.background_install_short),
                 getString(R.string.background_install_info), Prefs.quietInstall(this), on -> Prefs.setQuietInstall(this, on)));
 

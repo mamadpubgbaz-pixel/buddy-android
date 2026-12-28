@@ -183,8 +183,8 @@ final class SideloadTools implements ToolProvider {
         boolean shizuku = ShizukuShell.on(svc);
         if (!shizuku && (!Prefs.phoneShell(svc) || !Background.setUp(svc))) {
             return "Phone commands are off. Only the user turns them on: Settings → Background mode → Phone commands "
-                    + "(background mode has to be set up there first). Tell them that if the task needs it; otherwise "
-                    + "use the phone tools.";
+                    + "(background mode has to be set up there first) or the Shizuku switch there with the Shizuku app "
+                    + "running. Tell them that if the task needs it; otherwise use the phone tools.";
         }
         if (!ChatHub.get(svc).devFor(chat)) {
             return "Phone commands need Linux tools in this chat. Ask the user to turn them on in the chat's header (the "

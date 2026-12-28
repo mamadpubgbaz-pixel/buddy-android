@@ -8,15 +8,23 @@ import rikka.shizuku.Shizuku;
 /** Runs the AI's phone commands (phone_shell) through Shizuku, without setting up background mode. */
 final class ShizukuShell {
     static boolean on(Context c) {
-        return c.getSharedPreferences("localai", Context.MODE_PRIVATE).getBoolean("shizuku", false);
+        return c.getSharedPreferences("shizuku", Context.MODE_PRIVATE).getBoolean("on", false);
+    }
+
+    static void set(Context c, boolean on) {
+        c.getSharedPreferences("shizuku", Context.MODE_PRIVATE).edit().putBoolean("on", on).apply();
     }
 
     /** Null when ready, else what the user has to do. Asks for the permission if it's missing. */
     static String ready() {
-        if (!Shizuku.pingBinder()) return "Open the Shizuku app and start it first.";
-        if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return null;
-        Shizuku.requestPermission(1);
-        return "Allow Buddy Local in the Shizuku popup, then try again.";
+        try {
+            if (!Shizuku.pingBinder()) return "Open the Shizuku app and start it first.";
+            if (Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) return null;
+            Shizuku.requestPermission(1);
+            return "Allow Buddy Local in the Shizuku popup, then try again.";
+        } catch (Throwable t) {
+            return "Shizuku isn't available: open the Shizuku app and start it first.";
+        }
     }
 
     /** {exit code, output}, like Background.exec; "-1" when it ran out of time. */

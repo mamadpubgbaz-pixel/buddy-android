@@ -402,6 +402,10 @@
     <!-- Second switch, shown while the first is on. -->
     <string name="background_shell_ask">Ask before each command</string>
     <string name="background_shell_ask_info">An approval card shows the command first. Without it, nothing stands between a tricked agent and your phone: a command can even tap an approval card.</string>
+    <!-- Switch under Phone commands: run them through Shizuku instead of background mode. "Shizuku" is an app's name. -->
+    <string name="background_shizuku_switch">Use Shizuku for phone commands</string>
+    <string name="background_shizuku_short">Shizuku</string>
+    <string name="background_shizuku_info">Needs the Shizuku app running and allowed; then the AI can run phone commands without background mode.</string>
     <!-- Background mode screen: a switch. With it on, apps an agent built in Buddy's Linux (and Buddy's own updates) are installed by the helper after the user's yes in Buddy; Android's installer dialog doesn't open. -->
     <string name="background_install">Install apps without Android\'s dialog</string>
     <string name="background_install_info">An app from Buddy\'s Linux is installed by the helper once you say yes on Buddy\'s own card. Android\'s installer doesn\'t open, so that card is the only question. Buddy\'s own updates install the same way after you tap Update. Needs the helper running.</string>
