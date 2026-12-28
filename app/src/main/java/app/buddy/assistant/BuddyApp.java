@@ -11,7 +11,6 @@ public class BuddyApp extends Application {
     public void onCreate() {
         super.onCreate();
         ctx = this;
-        LocalAiActivity.preset(this);
         Edition.onAppCreate(this); // what starts with the process: each app has its own
     }
 
