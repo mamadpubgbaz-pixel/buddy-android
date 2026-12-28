@@ -24,7 +24,7 @@ final class SideloadTools implements ToolProvider {
     @Override
     public void list(JSONArray into) throws JSONException {
         into.put(withMeta(Tools.tool("phone_shell",
-                "(Needs Linux tools in this chat, and the user's switch Settings > Background mode > Phone commands) Run a "
+                "(Needs Linux tools in this chat, and either the user's Shizuku switch or Settings > Background mode > Phone commands) Run a "
                         + "command line on the phone itself, as Android's shell user (what `adb shell` gives): pm, am, "
                         + "settings, dumpsys, logcat -d, getprop, files under /sdcard. Returns its exit code and output "
                         + "(the last 20,000 characters). The user approves each command on a card first, unless they "
@@ -180,7 +180,8 @@ final class SideloadTools implements ToolProvider {
         BuddyService at = BuddyService.get();
         String chat = call.chat;
         if (call.rule) return "Not available in a notification rule's run. Tell the user what's needed instead.";
-        if (!Prefs.phoneShell(svc) || !Background.setUp(svc)) {
+        boolean shizuku = ShizukuShell.on(svc);
+        if (!shizuku && (!Prefs.phoneShell(svc) || !Background.setUp(svc))) {
             return "Phone commands are off. Only the user turns them on: Settings → Background mode → Phone commands "
                     + "(background mode has to be set up there first). Tell them that if the task needs it; otherwise "
                     + "use the phone tools.";
@@ -206,7 +207,13 @@ final class SideloadTools implements ToolProvider {
         svc.showActivity(svc.getString(R.string.activity_shell), null);
         String[] r;
         try {
-            r = Background.exec(screen(at), cmd, secs);
+            if (shizuku) {
+                String need = ShizukuShell.ready();
+                if (need != null) return "The command couldn't be run: " + need;
+                r = ShizukuShell.exec(cmd, secs);
+            } else {
+                r = Background.exec(screen(at), cmd, secs);
+            }
         } catch (Background.Unavailable e) {
             return "The command couldn't be run: " + e.getMessage() + ".";
         }

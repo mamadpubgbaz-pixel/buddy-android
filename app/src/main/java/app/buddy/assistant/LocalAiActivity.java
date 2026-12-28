@@ -85,10 +85,15 @@ public final class LocalAiActivity extends Activity {
         pick.setOnClickListener(v -> startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
                 .addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), 1));
         box.addView(pick);
-        Button fast = new Button(this);
-        fast.setText("Fast mode");
-        fast.setOnClickListener(v -> startActivity(new Intent().setClassName(this, "app.buddy.assistant.FastModeActivity")));
-        box.addView(fast);
+        Switch sz = new Switch(this);
+        sz.setText("Let the AI use Shizuku (phone commands)");
+        sz.setChecked(ShizukuShell.on(this));
+        sz.setOnCheckedChangeListener((v, on) -> {
+            sp(this).edit().putBoolean("shizuku", on).apply();
+            String need = on ? ShizukuShell.ready() : null;
+            if (need != null) Toast.makeText(this, need, Toast.LENGTH_LONG).show();
+        });
+        box.addView(sz);
         List<Runnable> saves = new ArrayList<>();
         SharedPreferences.Editor ed = sp(this).edit();
         for (String[] o : OPTS) saves.add(field(box, o[0], o[1], ed));
