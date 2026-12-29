@@ -322,6 +322,10 @@
     <!-- Under "Keep the screen on while it works"; the full text opens from the row. -->
     <string name="chat_keep_awake_line">For long tasks; a notification says how it went</string>
     <string name="chat_keep_awake_bg_info">For long tasks: the screen stays on while this chat works, and a notification says how it went. On this phone the hidden screen sleeps with the phone\'s own, so Buddy also turns the screen on when the chat needs it while the phone is locked. The phone stays locked, and the screen stays on for up to 30 minutes.</string>
+    <!-- Switch in Chat options: the agent follows up when the user doesn't answer. -->
+    <string name="chat_follow_up">Follow-ups</string>
+    <string name="chat_follow_up_line">Nudges you if you don\'t answer: about 2 minutes after its reply, then every few minutes</string>
+    <string name="chat_follow_up_info">After its reply, the agent sends a follow-up when you don\'t answer: the first about 2 minutes later, then every few minutes, as many as it decides (2 to 60). It stops the moment you write back, and works with the phone locked. You can turn it off here any time.</string>
     <!-- Section title in Chat options: apps where this chat's routine approvals need no card until its task ends. -->
     <string name="chat_allowed">Allowed without asking</string>
     <string name="chat_approvals">Approvals</string>
@@ -2570,6 +2574,8 @@
     <string name="tool_confirm_info">The approval card before sending, buying, deleting or changing things</string>
     <string name="tool_ask">Ask you a question</string>
     <string name="tool_ask_info">A card with answers to pick from</string>
+    <string name="tool_send_message">Chat message</string>
+    <string name="tool_send_message_info">Lets the agent send you a few short messages while it works</string>
     <string name="tool_browser_open">Open a page</string>
     <string name="tool_browser_open_info">Opens a web page in the background browser</string>
     <string name="tool_browser_read">Read a page</string>

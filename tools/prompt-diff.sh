@@ -41,7 +41,9 @@ s/^\| (Choose your agent \| |Which plan do you have\? \| Claude Code, Codex and 
 s/(With no model on the phone the page starts with .*; later with how they run\. )?(One download on the phone runs at a time: )(Download|\*\*Get\*\*) is/\2<get> is/
 s/(with what you send, and one button)( \(the ones already set up come last, [^)]*\))?:/\1:/
 s/tap one to (install, sign in, update or remove it|update it, sign in or remove it)(; [^)]*\))(, \*\*Install another\*\* has the rest)?/tap one to <manage it>\2/
-s/^3\. (Each release has two identical APKs|In the app.s settings in Obtainium, set).*/3. <the APK to pick>/'
+s/^3\. (Each release has two identical APKs|In the app.s settings in Obtainium, set).*/3. <the APK to pick>/
+/- To say something to the user while you work, or to split a reply into a few short messages, call send_message/d
+/"name":"send_message"/d'
 
 failed=0
 say() { # say <what> <same|a file with the difference>

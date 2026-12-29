@@ -125,6 +125,13 @@ final class Tools {
         t.put(tool("notify", "Show a short status line in " + (Edition.FULL && screen ? "the Buddy bubble" : "the chat")
                         + " without stopping.",
                 props().put("text", strProp("Status text")), "text"));
+        t.put(tool("send_message",
+                "Send one short chat message to the user right now, while you work, in this chat. Call it again for each "
+                        + "more message in this turn: two or three short messages land better than one long reply. Your "
+                        + "final reply is shown in the chat too, so don't send the same words twice. Only in a chat the "
+                        + "user talks to, while your turn runs; it needs no approval (it is your own reply, not an outward "
+                        + "message to anyone else).",
+                props().put("text", strProp("The message's text, short and in your own voice")), "text"));
         t.put(tool("reply_notification",
                 "Answer the notification that started this chat through its own reply field, without opening the app. "
                         + "Only in chats started by one of the user's notification rules, when the notification has a reply "
@@ -261,7 +268,7 @@ final class Tools {
     private static final String[] ORDER = {
             "read_screen", "tap", "long_press", "type_text", "scroll", "swipe", "press", "open_app", "list_apps", "open_url",
             "screenshot", "wait", "wait_for", "do_steps", "run_on_computer", "routine", "collect", "find", "confirm", "ask",
-            "point_out", "notify", "reply_notification", "team", "team_start", "team_change", "schedule_message",
+            "point_out", "notify", "send_message", "reply_notification", "team", "team_start", "team_change", "schedule_message",
             "add_notification_rule", "list_scheduled", "cancel_scheduled", "phone_shell", "install_apk", "update_buddy",
             "wait_for_install",
             "clipboard_read", "clipboard_write", "set_alarm", "set_timer", "share", "save_to_downloads", "device_status",
@@ -789,6 +796,12 @@ final class Tools {
                 svc.showStatus(a.getString("text"));
                 return text("Shown.");
             }
+            case "send_message": {
+                String chat = McpServer.CALLER_CHAT.get();
+                if (chat == null) return text("Not sent: send_message works only in a chat in Buddy.");
+                if (othersRun()) return text("Not sent: send_message is not for a notification rule's run.");
+                return text(ChatHub.get(svc).sayInChat(chat, a.optString("text")));
+            }
             case "reply_notification":
                 return text(replyNotification(a.getString("text")));
             default:
@@ -862,7 +875,7 @@ final class Tools {
     /** Tools that need the screen: they can't work while the phone is locked or its screen is off. */
     /** The agent's own scheduled messages (see Schedules.agentTool): no phone, so no pause either. */
     static final java.util.Set<String> SCHEDULING = new java.util.HashSet<>(java.util.Arrays.asList(
-            "schedule_message", "list_scheduled", "cancel_scheduled", "add_notification_rule"));
+            "schedule_message", "list_scheduled", "cancel_scheduled", "add_notification_rule", "send_message"));
 
     /** Not steps on a screen, but they open something over the app in front, in a background chat too. */
     private static final java.util.Set<String> OPENS_ON_SCREEN = new java.util.HashSet<>(java.util.Arrays.asList(
@@ -955,13 +968,14 @@ final class Tools {
     private static final java.util.Set<String> WORKER_NO = new java.util.HashSet<>(java.util.Arrays.asList(
             "team", "team_change", "team_start", "schedule_message", "add_notification_rule", "cancel_scheduled", "update_buddy",
             // (what opens on the user's own screen or reaches the user: the installer, the camera, the share sheet)
-            "install_apk", "wait_for_install", "take_photo", "share", "notify", "point_out", "reply_notification"));
+            "install_apk", "wait_for_install", "take_photo", "share", "notify", "point_out", "reply_notification",
+            "send_message"));
 
     /** Not for a helper (see Helpers): what reaches the user, the phone's own settings or a later time. */
     private static final java.util.Set<String> HELPER_NO = new java.util.HashSet<>(java.util.Arrays.asList(
             "team", "team_change", "team_start", "phone_shell", "run_on_computer", "install_apk", "update_buddy", "wait_for_install", "schedule_message",
             "add_notification_rule",
-            "cancel_scheduled", "notify", "share", "reply_notification", "point_out", "add_calendar_event", "set_alarm",
+            "cancel_scheduled", "notify", "send_message", "share", "reply_notification", "point_out", "add_calendar_event", "set_alarm",
             "set_timer", "take_photo", "clipboard_write", "save_to_downloads"));
 
     /** The calling chat is a notification rule's run (see Triggers.ruleRun). */

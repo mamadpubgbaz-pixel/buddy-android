@@ -2847,6 +2847,11 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             sheet[0].dismiss();
             scheduleSheet();
         }), icon(this, R.drawable.ms_schedule, MUTED, 22)), full());
+        if (ses.parent.isEmpty()) {
+            gChat.addView(lead(infoSwitchRow(this, getString(R.string.chat_follow_up), getString(R.string.chat_follow_up_line),
+                    getString(R.string.chat_follow_up_info), ses.followUp, on -> hub.setFollowUp(ses, on)),
+                    icon(this, R.drawable.ms_chat_bubble, MUTED, 22)), full());
+        }
         if (ses.parent.isEmpty()) { // (a member's or sub-agent's is its chat's)
             final SwitchRow[] incognito = new SwitchRow[1];
             incognito[0] = (SwitchRow) switchRow(this, getString(R.string.chat_incognito), getString(R.string.chat_incognito_info), ses.incognito, on -> {

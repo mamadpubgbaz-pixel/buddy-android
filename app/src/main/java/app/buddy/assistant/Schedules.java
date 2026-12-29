@@ -279,6 +279,12 @@ public final class Schedules extends BroadcastReceiver {
     /** How long a run waits for the user to unlock, or for another chat to leave the screen, before giving up. */
     private static final long WAIT_MS = 3600_000L, LOOK_MS = 30_000L, SOON_MS = 3000L, UNLOCK_WAIT_MS = 45_000L,
             LOOK_WAKE_MS = 10_000L;
+    /** Follow-ups (Chat options → Follow-ups): the first ~2 minutes after a reply with no answer, then every 4. */
+    static final long FOLLOW_FIRST_MS = 120_000L, FOLLOW_GAP_MS = 240_000L;
+    /** At most this many follow-ups in a row, and retries when a follow-up couldn't start (the agent updating and such). */
+    static final int FOLLOW_MAX = 60, FOLLOW_TRIES = 5, FOLLOW_RETRY_MS = 120_000;
+    /** Not on the main thread: follow-ups that failed to start, by chat. */
+    private static final Map<String, Integer> followFails = new ConcurrentHashMap<>();
     private static final Handler main = new Handler(Looper.getMainLooper());
     /** Tasks whose time came and that wait, from listen on. Main thread. */
     private static final DueTasks waiting = new DueTasks();
@@ -299,6 +305,7 @@ public final class Schedules extends BroadcastReceiver {
         if (Edition.ON_DEMAND_SERVICE && i.getBooleanExtra("auto", false)) autoWake(c.getApplicationContext(), i.getStringExtra("id"));
         else if (i.getBooleanExtra("auto", false)) ChatHub.get(c.getApplicationContext()).autoWake(i.getStringExtra("id"));
         else if (i.hasExtra("later")) fireLater(c.getApplicationContext(), i.getStringExtra("id"), i.getStringExtra("later"));
+        else if (i.getBooleanExtra("follow", false)) fireFollow(c.getApplicationContext(), i.getStringExtra("id"));
         else fire(c.getApplicationContext(), i.getStringExtra("id"), i.getLongExtra("at", 0));
     }
 
@@ -322,6 +329,7 @@ public final class Schedules extends BroadcastReceiver {
         for (Sessions.Session s : new ArrayList<>(ChatHub.get(c).sessions.all)) {
             if (s.schedule != null) set(c, s);
             for (Later l : s.later) setLater(c, s, l); // one whose time passed while the phone was off comes at once
+            if (s.followUp && s.followAt > 0 && s.followLeft > 0) setFollow(c, s); // (a follow-up that came due meanwhile fires at once)
             if (s.autoWaitAt > 0) Auto.arm(c, s); // a chat set to Auto that waits for a free agent
         }
     }
@@ -372,6 +380,8 @@ public final class Schedules extends BroadcastReceiver {
     /** A chat goes: its schedule's alarm, and those of the messages its agent scheduled. */
     static void cancelAll(Context c, Sessions.Session s) {
         cancel(c, s.id);
+        cancelFollow(c, s);
+        followFails.remove(s.id);
         for (Later l : s.later) cancelLater(c, s, l);
         Auto.cancel(c, s.id);
         if (Edition.ON_DEMAND_SERVICE) Events.hold(c, s);
@@ -402,6 +412,26 @@ public final class Schedules extends BroadcastReceiver {
             ChatHub.get(c).sessions.save(s);
             ChatHub.get(c).changed();
         }
+    }
+
+    /** Arms a chat's next follow-up (main thread): at s.followAt, or cancels the alarm when there is none. */
+    static void setFollow(Context c, Sessions.Session s) {
+        listen(c);
+        Context a = c.getApplicationContext();
+        if (s.followUp && s.followAt > 0 && s.followLeft > 0) setAlarm(a, s.followAt, followAlarm(a, s.id));
+        else a.getSystemService(AlarmManager.class).cancel(followAlarm(a, s.id));
+    }
+
+    /** Cancels a chat's follow-up alarm (the switch is off, or the user wrote in). */
+    static void cancelFollow(Context c, Sessions.Session s) {
+        Context a = c.getApplicationContext();
+        a.getSystemService(AlarmManager.class).cancel(followAlarm(a, s.id));
+    }
+
+    private static PendingIntent followAlarm(Context c, String chat) {
+        Intent i = new Intent(c, Schedules.class).setAction(ACTION_FIRE).setData(Uri.parse("buddy-follow:" + chat))
+                .putExtra("id", chat).putExtra("follow", true);
+        return PendingIntent.getBroadcast(c, 0, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
     private static PendingIntent alarm(Context c, String id, long at) {
@@ -546,6 +576,71 @@ public final class Schedules extends BroadcastReceiver {
         }
         enqueue(c, s, chat + "/" + id, l.at, null);
         lookSoon();
+    }
+
+    /**
+     * A chat's follow-up came due (main thread): the agent is woken to nudge the user, unless they wrote in since or
+     * the chat is busy (then looked at again shortly). Works with the phone locked (RTC_WAKEUP, partial wake lock).
+     */
+    private static void fireFollow(Context c, String chat) {
+        listen(c);
+        final ChatHub hub = ChatHub.get(c);
+        final Sessions.Session s = hub.sessions.find(chat);
+        if (s == null || !s.followUp || s.followLeft <= 0 || s.followAt <= 0) {
+            followFails.remove(chat);
+            return;
+        }
+        long now = System.currentTimeMillis();
+        if (s.running) { // (its own run is going on, or just ending: look again in half a minute)
+            setAlarm(c, now + 30_000L, followAlarm(c, chat));
+            return;
+        }
+        if (s.followAt > now + 1000) { // (came early, or was re-armed meanwhile)
+            setAlarm(c, s.followAt, followAlarm(c, chat));
+            return;
+        }
+        // a safety net: the user's message cancels the follow-up at once (ChatHub.stopFollow); this is in case it was missed
+        int lastUser = -1, lastReply = -1;
+        synchronized (s.messages) {
+            for (int i = 0; i < s.messages.size(); i++) {
+                Sessions.Msg m = s.messages.get(i);
+                if (m.kind == Kind.USER && !m.scheduled && !m.rule) lastUser = i;
+                else if (m.kind == Kind.BUDDY && m.text != null && !m.text.trim().isEmpty()) lastReply = i;
+            }
+        }
+        if (lastUser > lastReply) { // (they wrote: nothing to follow up on)
+            followFails.remove(chat);
+            hub.followStopped(s);
+            return;
+        }
+        String err = hub.sendFollowUp(s, followPrompt(s));
+        if (err == null) {
+            followFails.remove(chat);
+            return;
+        }
+        // couldn't start now (agent updating, screen service missing, a card waiting): try again a few times, then let it go
+        int fails = followFails.merge(chat, 1, Integer::sum);
+        if (fails >= FOLLOW_TRIES) {
+            followFails.remove(chat);
+            hub.followStopped(s);
+            return;
+        }
+        s.followAt = now + FOLLOW_RETRY_MS;
+        hub.sessions.save(s);
+        setFollow(c, s);
+    }
+
+    /** What a follow-up run is told (hidden from the user): the agent writes the nudge itself. */
+    private static String followPrompt(Sessions.Session s) {
+        int n = FOLLOW_MAX - s.followLeft + 1;
+        return "[BUDDY_FOLLOWUP] The user hasn't answered your last message in this chat. This is follow-up number " + n
+                + " of up to " + FOLLOW_MAX + " while they stay quiet (" + s.followLeft + " left including this one). "
+                + "Send them a short, natural nudge now, in this chat's voice: one or two sentences, or a few short "
+                + "bubbles with send_message. Don't repeat an earlier follow-up word for word, don't invent news or "
+                + "pretend you did something you didn't, and don't guilt-trip or pressure them: they may just be busy "
+                + "or asleep. If by now there is nothing worth saying (you already said it, it's very late, another "
+                + "text would be too much), reply with " + ChatHub.QUIET + " alone and Buddy stops following up in "
+                + "this chat until the user writes again.";
     }
 
     private static Later later(Sessions.Session s, String id) {
@@ -1057,6 +1152,13 @@ public final class Schedules extends BroadcastReceiver {
      * the task was sent, so it waits for an unlock where it needs the screen and holds the phone awake.
      */
     static void carriedOn(Context c, Sessions.Session s) {
+        running.add(s.id);
+        holdWake();
+    }
+
+    /** A follow-up's run started (see ChatHub.sendFollowUp): it keeps the phone awake and its unlock wait as a task's. */
+    static void followStarted(Context c, Sessions.Session s) {
+        listen(c);
         running.add(s.id);
         holdWake();
     }

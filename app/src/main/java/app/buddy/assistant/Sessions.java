@@ -283,6 +283,19 @@ final class Sessions {
         Schedules.Plan schedule;
         /** Messages the agent scheduled for itself in this chat (schedule_message), soonest first. Main thread. */
         final List<Schedules.Later> later = new ArrayList<>();
+        /**
+         * Follow-ups (Chat options → Follow-ups): after the agent's reply, Buddy nudges the user when they don't answer.
+         * followLeft: how many are left (0..60), followAt: when the next one is due (wall clock; 0: none). Saved.
+         */
+        boolean followUp;
+        int followLeft;
+        long followAt;
+        /** Not saved: the run under way is a follow-up's (see ChatHub.sendFollowUp). */
+        transient boolean followRun;
+        /** Not saved: this run's bubbles sent with send_message (the final reply isn't repeated if it is one of them). */
+        final List<String> sentTexts = new ArrayList<>();
+        /** Not saved: a reply bubble was shown this run (so the result fallback doesn't add it again). */
+        transient boolean replyShown;
         long updated = System.currentTimeMillis();
         final List<Msg> messages = new ArrayList<>();
         // runtime only
@@ -815,6 +828,10 @@ final class Sessions {
                     .put("auto_files", new JSONArray(s.autoFiles)).put("auto_tried", new JSONArray(s.autoTried));
         }
         if (s.autoWaitAt > 0) o.put("auto_wait_at", s.autoWaitAt).put("auto_tried_at", s.autoTriedAt);
+        if (s.followUp || s.followLeft > 0 || s.followAt > 0) {
+            o.put("follow_up", s.followUp).put("follow_left", Math.max(0, Math.min(Schedules.FOLLOW_MAX, s.followLeft)))
+                    .put("follow_at", s.followAt);
+        }
         if (!s.liteAsk.isEmpty()) o.put("lite_ask", s.liteAsk);
         if (!s.liteEarlier.isEmpty()) o.put("lite_earlier", s.liteEarlier);
         return o;
@@ -903,6 +920,9 @@ final class Sessions {
         for (int j = 0; at != null && j < at.length(); j++) s.autoTried.add(at.optString(j));
         s.autoWaitAt = o.optLong("auto_wait_at");
         s.autoTriedAt = o.optLong("auto_tried_at");
+        s.followUp = o.optBoolean("follow_up");
+        s.followLeft = Math.max(0, Math.min(Schedules.FOLLOW_MAX, o.optInt("follow_left", 0)));
+        s.followAt = o.optLong("follow_at", 0);
         s.updated = o.optLong("updated");
         JSONArray msgs = o.optJSONArray("messages");
         // saved before 2.3 and as long as chats got then: older messages were dropped

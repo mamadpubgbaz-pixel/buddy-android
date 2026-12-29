@@ -554,6 +554,7 @@ final class ChatHub {
 
     /** Sends a message with attachments (ids from Attachments); the helper fetches them before the agent runs. */
     String send(final Sessions.Session ses, String text, List<String> files) {
+        stopFollow(ses); // (the user wrote: whatever follow-up waited is off, at once)
         boolean was = userSend;
         userSend = true; // (the user's own message: in a chat set to Auto, Auto picks where it goes)
         try {
@@ -575,6 +576,7 @@ final class ChatHub {
      */
     String send(final Sessions.Session ses, String text, List<String> files, List<String> linux) {
         if (linux == null || linux.isEmpty()) return send(ses, text, files);
+        stopFollow(ses);
         if (ses.running) return app.getString(R.string.hub_still_working_attachments);
         switchNow(ses, false);
         String skill = Skills.prompt(app, ses.backend, text);
@@ -659,6 +661,7 @@ final class ChatHub {
      * chat. Without the leader the chat's own agent doesn't run: it hears of it with its next turn (Team.digest).
      */
     String sendTeam(final Sessions.Session ses, String text, List<String> files, List<String> linux, java.util.Collection<String> to) {
+        stopFollow(ses);
         Team t = ses.team;
         if (t == null || !ses.parent.isEmpty()) return send(ses, text, files, linux);
         List<Team.Member> members = new ArrayList<>();
@@ -727,6 +730,7 @@ final class ChatHub {
      * is. files, linux, to: null for none. Returns an error text, or null when sent.
      */
     String sendFromUser(Sessions.Session ses, String text, List<String> files, List<String> linux, java.util.Collection<String> to) {
+        stopFollow(ses);
         Sessions.Session lead = ses.member.isEmpty() ? null : sessions.find(ses.parent);
         Team.Member me = lead == null || lead.team == null ? null : lead.team.byId(ses.member);
         if (me != null) // (files in Linux tools: chips on the message, their paths to its agent, as sendTeam gives them)
@@ -834,6 +838,129 @@ final class ChatHub {
             Schedules.carriedOn(app, ses);
         }
     }
+
+    /** While sendFollowUp sends (main thread): the run is a follow-up's, nothing shown in the chat for it. */
+    private boolean sendingFollow;
+
+    /**
+     * A follow-up's run (see Schedules.fireFollow): the chat keeps the agent's conversation, and the agent gets prompt
+     * (a hidden note that the user hasn't answered). Nothing is shown in the chat for the run: its reply comes as
+     * bubbles. Returns an error text, or null when the run started. Main thread.
+     */
+    String sendFollowUp(Sessions.Session ses, String prompt) {
+        if (ses.running) return "busy";
+        if (!ses.parent.isEmpty() || !ses.followUp || ses.followLeft <= 0) return "no follow-up";
+        final boolean was = sendingFollow;
+        sendingFollow = true;
+        String err = null;
+        try {
+            err = send(ses, "", null, prompt, true, false);
+        } finally {
+            sendingFollow = was;
+        }
+        if (err == null) {
+            ses.scheduledRun = true; // (already set by send; the follow-up's run holds the phone awake)
+            ses.quietRun = false;
+            Schedules.followStarted(app, ses);
+        }
+        return err;
+    }
+
+    /** A follow-up couldn't go, or found the user wrote in: the rest are off until the user writes again. Main thread. */
+    void followStopped(Sessions.Session ses) {
+        ses.followLeft = 0;
+        ses.followAt = 0;
+        ses.followRun = false;
+        Schedules.cancelFollow(app, ses);
+        if (sessions.all.contains(ses)) sessions.save(ses);
+        changed();
+    }
+
+    /** The user wrote in this chat: no follow-up waits or keeps coming. The switch stays on, for the next reply. */
+    private void stopFollow(Sessions.Session ses) {
+        if (ses == null) return;
+        final Sessions.Session top = topChat(ses);
+        if (!top.followRun && top.followLeft <= 0 && top.followAt <= 0) return;
+        top.followLeft = 0;
+        top.followAt = 0;
+        Schedules.cancelFollow(app, top);
+        if (sessions.all.contains(top)) sessions.save(top);
+    }
+
+    /** Chat options → Follow-ups. Turned on after a reply, the first follow-up is armed at once (about 2 min later). */
+    void setFollowUp(Sessions.Session ses, boolean on) {
+        if (!ses.parent.isEmpty()) return;
+        ses.followUp = on;
+        if (!on) {
+            ses.followLeft = 0;
+            ses.followAt = 0;
+            Schedules.cancelFollow(app, ses);
+        } else if (!ses.running && ses.followLeft <= 0) {
+            Sessions.Msg last = null;
+            synchronized (ses.messages) {
+                if (!ses.messages.isEmpty()) last = ses.messages.get(ses.messages.size() - 1);
+            }
+            if (last != null && last.kind == Kind.BUDDY && last.text != null && !last.text.trim().isEmpty()) {
+                ses.followLeft = Schedules.FOLLOW_MAX;
+                ses.followAt = System.currentTimeMillis() + Schedules.FOLLOW_FIRST_MS;
+                Schedules.setFollow(app, ses);
+            }
+        }
+        sessions.save(ses);
+        changed();
+    }
+
+    /**
+     * send_message: one chat bubble for the user while the run works. Checks the chat on the main thread; returns what
+     * the agent is told.
+     */
+    String sayInChat(final String chatId, final String text) {
+        if (chatId == null) return "Not sent: send_message works only in a chat in Buddy.";
+        final String t = text == null ? "" : text.trim();
+        if (t.isEmpty()) return "Not sent: the bubble's text is empty.";
+        if (Looper.myLooper() == Looper.getMainLooper()) return sayInChatNow(chatId, t);
+        java.util.concurrent.FutureTask<String> f = new java.util.concurrent.FutureTask<>(() -> sayInChatNow(chatId, t));
+        main.post(f);
+        try {
+            return f.get();
+        } catch (Exception e) {
+            return "Not sent: " + e;
+        }
+    }
+
+    private String sayInChatNow(String chatId, String t) {
+        Sessions.Session ses = sessions.find(chatId);
+        if (ses == null) return "Not sent: this chat is gone.";
+        if (!ses.parent.isEmpty()) return "Not sent: send_message works only in the chat the user talks to.";
+        if (!ses.running) return "Not sent: no reply is under way in this chat.";
+        if (t.contains(QUIET)) return "Not sent: " + QUIET + " is only for a quiet run's last reply, meaning nothing to say.";
+        Sessions.Msg last = lastBubbleThisRun(ses);
+        if (last != null && last.text != null && last.text.trim().equals(t)) {
+            if (!ses.sentTexts.contains(t)) ses.sentTexts.add(t);
+            return "Already shown as this turn's last bubble; not sent twice.";
+        }
+        if (ses.sentTexts.contains(t)) return "Not sent: this turn already sent a bubble with those words.";
+        ses.sentTexts.add(t);
+        add(ses, Kind.BUDDY, t, replyFiles(ses, t));
+        ses.lastReply = t;
+        ses.replyShown = true;
+        CodexLive.agentSaid(ses, t);
+        changed();
+        return "Sent as a bubble.";
+    }
+
+    /** This run's latest reply bubble in the chat, or null (only messages from this run: its start marks them). */
+    private static Sessions.Msg lastBubbleThisRun(Sessions.Session ses) {
+        synchronized (ses.messages) {
+            for (int i = ses.messages.size() - 1; i >= 0; i--) {
+                Sessions.Msg m = ses.messages.get(i);
+                if (m.madeAt < ses.runFrom) break;
+                if (m.kind == Kind.BUDDY) return m;
+                if (m.kind == Kind.USER) break;
+            }
+        }
+        return null;
+    }
     private boolean sendingToLeader = true;
 
     /**
@@ -924,12 +1051,14 @@ final class ChatHub {
             ses.editCopy = false;
             sessions.save(ses);
         }
+        final boolean follow = sendingFollow; // (a follow-up run: nothing shown for it, the agent's reply comes as bubbles)
         if (ses.running) {
+            if (follow) return "busy";
             if (files != null && !files.isEmpty()) return app.getString(R.string.hub_still_working_attachments);
             return addNote(ses, text);
         }
         boolean hasFiles = files != null && !files.isEmpty();
-        if (text.isEmpty() && !hasFiles && sendingLinux == null) return null;
+        if (!follow && text.isEmpty() && !hasFiles && sendingLinux == null) return null;
         // with Phone control on, the phone tools need Buddy's accessibility service: without it the run would go on
         // without the screen. Said as what it is (issue #54), before Auto picks a route, so a message refused here
         // doesn't move the chat to another agent.
@@ -1020,7 +1149,7 @@ final class ChatHub {
         // lite: the chat so far in words, before this message. Continue, and the leader carrying on by itself, go on with
         // the task liteAsk tells again: they get the words its run got, without that task (it isn't one of the earlier,
         // done ones). A rule's run works for someone else's message: none
-        final boolean goesOn = (resuming || sendingOwn) && !ses.liteAsk.isEmpty();
+        final boolean goesOn = (resuming || sendingOwn || follow) && !ses.liteAsk.isEmpty();
         final String earlier = !lite || rule ? "" : goesOn ? ses.liteEarlier : liteHistory(ses, ses.messages.size(), null);
         // a chat with a team: its agent leads it, and hears what was said past it since its last turn
         final Team team = rule || !ses.parent.isEmpty() ? null : ses.team;
@@ -1061,38 +1190,42 @@ final class ChatHub {
         // the user writing in an archived chat brings it back (not a sub-agent's: its parent's chat lists it)
         if (!scheduled && !rule && !sendingOwn && ses.parent.isEmpty()) ses.archived = false;
         boolean unnamed = ses.title.isEmpty();
-        sessions.add(ses, sendingOwn ? Kind.NOTE : Kind.USER, text, hasFiles ? new ArrayList<>(files) : null);
+        Sessions.Msg um = null;
+        if (!follow) {
+            sessions.add(ses, sendingOwn ? Kind.NOTE : Kind.USER, text, hasFiles ? new ArrayList<>(files) : null);
+            um = ses.messages.get(ses.messages.size() - 1);
+        }
         // (a schedule that opens a new chat each time would ask each time)
         if (unnamed && !sendingOwn && !rule && !scheduled) nameLater(ses, text);
-        if (!sendingOwn) ses.said++; // (a message that starts its agent's run: a helper's turn, see Helpers; not a note or a member's message)
+        if (!sendingOwn && !follow) ses.said++; // (a message that starts its agent's run: a helper's turn, see Helpers; not a note or a member's message)
         if (!scheduled && !rule && !sendingOwn) SpeechPause.sent(app);
-        Sessions.Msg um = ses.messages.get(ses.messages.size() - 1);
-        if (auto) ses.autoMsgAt = ses.messages.size() - 1;
+        if (auto && um != null) ses.autoMsgAt = ses.messages.size() - 1;
         // (it went, so a moved row has had its say; a message refused above keeps it for the next, and so does Continue,
         // which didn't go by the list)
         if (auto && !resuming) ses.autoAnew = false;
-        if (sendingOwn) um.turn = true;
+        if (sendingOwn && um != null) um.turn = true;
         if (team != null) {
-            if (!sendingOwn) um.to = sendingTo != null ? sendingTo : app.getString(R.string.team_leader);
+            if (um != null && !sendingOwn) um.to = sendingTo != null ? sendingTo : app.getString(R.string.team_leader);
             ses.teamAt = ses.messages.size(); // the leader has had word of everything up to here
             sessions.save(ses);
         }
-        if (sendingLinux != null) {
+        if (sendingLinux != null && um != null) {
             um.linux.addAll(sendingLinux);
             // (a chat that starts with only a file is named after it, as one that starts with an attachment is)
             if (ses.title.isEmpty()) ses.title = Sessions.autoTitle(sendingLinux.get(0).substring(sendingLinux.get(0).lastIndexOf('/') + 1), null);
             sessions.save(ses);
         }
-        if (scheduled && !sendingOwn) {
+        if (scheduled && !sendingOwn && um != null) {
             um.scheduled = true;
             sessions.save(ses);
         }
-        if (rule) { // (its line holds someone else's message: a lite chat's history leaves it out)
+        if (rule && um != null) { // (its line holds someone else's message: a lite chat's history leaves it out)
             um.rule = true;
             sessions.save(ses);
         }
-        for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, um);
+        if (um != null) for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, um);
         startRun(ses);
+        if (follow) ses.followRun = true; // (startRun cleared it; this run nudges the user instead of a message of theirs)
         if (!rule) ses.asked = new Sessions.Asked(ask, files, um);
         ses.autoRun = auto;
         if (auto) sessions.save(ses);
@@ -2740,11 +2873,18 @@ final class ChatHub {
                         }
                         if (!t.isEmpty()) {
                             if (!commandRuns(ses)) ses.cmd = null; // it speaks again: the command it ran before is behind it
-                            if (ses.autoRun) ses.runLog.add("Said: " + t);
-                            add(ses, Kind.BUDDY, t, replyFiles(ses, t));
-                            ses.lastReply = t;
-                            ses.gotText = true;
-                            CodexLive.agentSaid(ses, t); // a live voice call in this chat tells the user
+                            if (ses.sentTexts.contains(t)) { // (already shown as a bubble with send_message: not twice)
+                                ses.lastReply = t;
+                                ses.gotText = true;
+                                ses.replyShown = true;
+                            } else {
+                                if (ses.autoRun) ses.runLog.add("Said: " + t);
+                                add(ses, Kind.BUDDY, t, replyFiles(ses, t));
+                                ses.lastReply = t;
+                                ses.gotText = true;
+                                ses.replyShown = true;
+                                CodexLive.agentSaid(ses, t); // a live voice call in this chat tells the user
+                            }
                         }
                     } else if ("tool_use".equals(c.optString("type"))) {
                         if (own) foldThought(ses);
@@ -2839,14 +2979,24 @@ final class ChatHub {
                 } else if (r.contains(QUIET)) {
                     ses.quietSaid = true;
                     r = r.replace(QUIET, "").trim();
-                    if (!ses.gotText && !r.isEmpty()) {
+                    if (!ses.gotText && !r.isEmpty() && !ses.sentTexts.contains(r)) {
                         add(ses, Kind.BUDDY, r, replyFiles(ses, r));
                         ses.lastReply = r;
+                        ses.gotText = true;
+                        ses.replyShown = true;
                     }
                 } else if (!ses.gotText && !r.isEmpty()) {
-                    add(ses, Kind.BUDDY, r, replyFiles(ses, r));
-                    ses.lastReply = r;
-                    CodexLive.agentSaid(ses, r);
+                    if (ses.sentTexts.contains(r)) { // (sent already with send_message: not twice)
+                        ses.lastReply = r;
+                        ses.gotText = true;
+                        ses.replyShown = true;
+                    } else {
+                        add(ses, Kind.BUDDY, r, replyFiles(ses, r));
+                        ses.lastReply = r;
+                        ses.gotText = true;
+                        ses.replyShown = true;
+                        CodexLive.agentSaid(ses, r);
+                    }
                 }
                 break;
             }
@@ -2995,6 +3145,7 @@ final class ChatHub {
             }
             return err;
         }
+        stopFollow(ses); // (the user wrote while it works: no follow-up keeps coming, nor waits to)
         ses.carriedOn = 0; // (the user's word, while it works: its leader may carry on by itself again)
         // writing to the agent while paused in the browser's live view: the user is done there
         if (RunControl.pausedForBrowser()) RunControl.resume();
@@ -3516,6 +3667,9 @@ final class ChatHub {
         ses.outcome = null;
         ses.gotText = false;
         ses.lastReply = "";
+        ses.sentTexts.clear(); // (bubbles sent with send_message this run)
+        ses.replyShown = false;
+        ses.followRun = false; // (set by send when this run is a follow-up's, see sendFollowUp)
         ses.lastEventAt = SystemClock.elapsedRealtime();
         ses.runId++;
         ses.gaveUp = ses.unreachable = null;
@@ -3547,6 +3701,8 @@ final class ChatHub {
     private void runEnded(Sessions.Session ses, boolean handed) {
         // (stopped with Send now: the chat works on at once with what the user added, so nothing says that it stopped)
         final boolean goesOn = goesOnWithNotes(ses, handed);
+        final boolean follow = ses.followRun; // (a follow-up's run, see sendFollowUp)
+        ses.followRun = false;
         Prefs.setBusy(app, ses.id, false);
         stepsOver(ses, "stopped".equals(ses.outcome) || "failed".equals(ses.outcome));
         boolean hasStep = false;
@@ -3586,7 +3742,7 @@ final class ChatHub {
         if (!handed) switchSoon(ses);
         if (!handed && !goesOn) nameNow(ses);
         // a quiet scheduled run that found nothing new ends without a notification (a failed one always says so)
-        boolean quiet = ses.quietRun && ses.quietSaid && ses.outcome == null;
+        boolean quiet = (ses.quietRun || follow) && ses.quietSaid && ses.outcome == null;
         // nobody is looking: the phone is locked, or the chat worked in the background and isn't the one on screen.
         // Then its end is a notification too, as for a long task's or a scheduled one's
         boolean away = Triggers.locked(app) || (ses.background && !viewing.contains(ses));
@@ -3607,6 +3763,35 @@ final class ChatHub {
                 && !Triggers.get(app).tells(ses)) RunNotices.notifyEnded(app, ses);
         // (a team's leader that has its members' answers to come tells more later)
         if (told && !(ses.parent.isEmpty() && Team.moreToCome(this, ses))) ses.answerNotice = false;
+        // Follow-ups (Chat options → Follow-ups): a follow-up run decides the next nudge, a reply arms the first one.
+        // (Not while the run hands on to another route or goes on at once with the user's notes: the next run decides.)
+        if (!handed && !goesOn && ses.parent.isEmpty()) {
+            if (follow) {
+                if (ses.followUp) {
+                    if (ses.outcome == null && !ses.quietSaid) { // (the agent answered, or tried to)
+                        ses.followLeft = Math.max(0, ses.followLeft - 1);
+                        if (ses.followLeft > 0) {
+                            ses.followAt = System.currentTimeMillis() + Schedules.FOLLOW_GAP_MS;
+                            Schedules.setFollow(app, ses);
+                        } else {
+                            ses.followAt = 0;
+                            Schedules.cancelFollow(app, ses);
+                        }
+                    } else { // it had nothing to add ([QUIET]), or the run was stopped or failed: no more for now
+                        ses.followLeft = 0;
+                        ses.followAt = 0;
+                        Schedules.cancelFollow(app, ses);
+                    }
+                    sessions.save(ses);
+                }
+            } else if (ses.followUp && ses.outcome == null && (ses.gotText || ses.replyShown)) {
+                // (a reply went out: the first follow-up in about two minutes, unless the user writes first)
+                ses.followLeft = Schedules.FOLLOW_MAX;
+                ses.followAt = System.currentTimeMillis() + Schedules.FOLLOW_FIRST_MS;
+                sessions.save(ses);
+                Schedules.setFollow(app, ses);
+            }
+        }
         ses.scheduledRun = false;
         ses.quietRun = false;
         ses.quietSaid = false;
@@ -4208,6 +4393,7 @@ final class ChatHub {
                         : BuddyApp.str(R.string.hub_tool_point_out_any);
             }
             case "notify": return in.optString("text");
+            case "send_message": return null; // (a bubble of its own in the chat: no step line for it)
             case "delegate": {
                 StringBuilder names = new StringBuilder();
                 org.json.JSONArray ts = in.optJSONArray("tasks");

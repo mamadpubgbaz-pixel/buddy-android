@@ -24,7 +24,7 @@ final class Lite {
     static volatile Sessions.Session warm;
 
     /** Always there, with the tools a provider marks so (the screen's: ToolProvider.list) and what isCore adds. */
-    private static final Set<String> CORE = new HashSet<>(Arrays.asList("ask", "confirm", "notify", "device_status", MORE));
+    private static final Set<String> CORE = new HashSet<>(Arrays.asList("ask", "confirm", "notify", "send_message", "device_status", MORE));
 
     /**
      * {name, what it's for, its tools} while agents can use the phone's screen; a tool in none of them goes with
