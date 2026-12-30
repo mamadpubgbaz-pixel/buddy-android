@@ -125,7 +125,7 @@ final class OnPhone {
         return m.url.startsWith("http://127.0.0.1:") || m.url.startsWith("http://localhost:");
     }
 
-    static final Model[] MODELS = {
+    static Model[] MODELS = {
             new Model("gemma-4-e2b", "Gemma 4 E2B", "google/gemma-4-E2B-it-qat-q4_0-gguf",
                     "675cff42a74c774d6cb76f76d8eacb49b48c9b93", "gemma-4-E2B_q4_0-it.gguf", 3349516256L,
                     "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634", "Google · Apache-2.0",
@@ -169,6 +169,7 @@ final class OnPhone {
     }
 
     static Model model(String id) {
+        LocalAiActivity.load(BuddyApp.context());
         for (Model m : MODELS) if (m.id.equals(id)) return m;
         return null;
     }
@@ -176,7 +177,7 @@ final class OnPhone {
     /** The models' folder in Buddy's Linux. */
     static final String DIR = "root/.buddy/onphone";
 
-    private static File dir(Context c) {
+    static File dir(Context c) {
         try {
             return LinuxPath.file(Linux.root(c), DIR);
         } catch (java.io.IOException e) { // (a link in its place: no models are there)
@@ -286,6 +287,7 @@ final class OnPhone {
     }
 
     static List<Model> downloaded(Context c) {
+        LocalAiActivity.load(c);
         List<Model> out = new ArrayList<>();
         for (Model m : MODELS) if (downloaded(c, m)) out.add(m);
         return out;
@@ -612,7 +614,7 @@ final class OnPhone {
             }
             JSONArray models = new JSONArray();
             for (Model m : have) {
-                models.put(new JSONObject().put("id", m.id).put("name", m.name).put("window", buddyEngine(c, m) ? BuddyEngine.CONTEXT : m.context)
+                models.put(new JSONObject().put("id", m.id).put("name", m.name).put("window", buddyEngine(c, m) ? BuddyEngine.CONTEXT : LocalAiActivity.context(c, m))
                         .put("efforts", new JSONArray()));
             }
             synchronized (Providers.class) { // (as Providers itself changes them: the relay reads them meanwhile)
@@ -1302,6 +1304,7 @@ final class OnPhone {
         // "no backends are loaded" on a Pixel)
         ProcessBuilder pb = new ProcessBuilder(cmd).redirectErrorStream(true).directory(new File(engine, "lib"));
         java.util.Collections.addAll(pb.command(), "-dev", dev, "-ngl", "none".equals(dev) ? "0" : "99");
+        pb.command().addAll(LocalAiActivity.args(c));
         String lib = new File(engine, "lib").getAbsolutePath();
         // /vendor/lib64 has the GPU's and the NPU's libraries (libOpenCL, libcdsprpc). The system's own folder comes
         // before it: some phones keep an older libc++.so in /vendor/lib64, and with that folder first the system's

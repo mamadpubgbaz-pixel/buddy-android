@@ -86,6 +86,7 @@ final class OnPhonePanel {
         ready = null;
         heat = null;
         main.removeCallbacks(live);
+        LocalAiActivity.load(a);
         if (intro) { // what these models are, in two lines
             TextView lead = text(a, a.getString(R.string.onphone_lead), 15, TEXT2);
             lead.setPaddingRelative(dp(a, 4), 0, dp(a, 4), 0);
@@ -107,6 +108,13 @@ final class OnPhonePanel {
             if (shown) main.postDelayed(live, 1000);
         }
         models(any);
+        body.addView(header(a.getString(R.string.onphone_gguf_section), null), full());
+        LinearLayout ggufGroup = rowGroup(a, CARD, 16);
+        ggufGroup.addView(lead(linkRow(a, a.getString(R.string.onphone_gguf_import),
+                a.getString(R.string.onphone_gguf_import_sub), null,
+                v -> a.startActivity(new android.content.Intent(a, LocalAiActivity.class))),
+                icon(a, R.drawable.ms_folder, ACCENT_TEXT, 22)), full());
+        body.addView(ggufGroup, full());
         if (OnPhone.warmable(a) && Edition.FULL) { // (closing other apps takes background mode's helper)
             LinearLayout.LayoutParams fp = full();
             fp.topMargin = dp(a, 20);

@@ -50,6 +50,9 @@
     <string name="onphone_think">فکر کردن قبل از پاسخ</string>
     <string name="onphone_think_short">کندتر: هر مرحله ۲۰ ثانیه یا بیشتر.</string>
     <string name="onphone_models">مدل‌ها</string>
+    <string name="onphone_gguf_section">از گوشی شما</string>
+    <string name="onphone_gguf_import">وارد کردن مدل GGUF</string>
+    <string name="onphone_gguf_import_sub">انتخاب فایل .gguf از حافظهٔ گوشی؛ تنظیمات llama-server هم همین‌جاست</string>
     <string name="onphone_free_space">%1$s فضای خالی</string>
     <string name="onphone_downloading">در حال دانلود… %1$d%%</string>
     <string name="onphone_engine_downloading">دریافت موتور… %1$d%%</string>

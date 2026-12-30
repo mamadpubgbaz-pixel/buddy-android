@@ -2482,6 +2482,10 @@
     <string name="onphone_work_running">%1$s on the %2$s</string>
     <string name="onphone_work_title">Model on this phone</string>
     <string name="onphone_models">Models</string>
+    <string name="onphone_gguf_section">From your phone</string>
+    <string name="onphone_gguf_import">Import a GGUF model</string>
+    <string name="onphone_gguf_import_sub">Pick a .gguf file from phone storage; also llama-server settings</string>
+    <string name="onphone_imported" translatable="false">Imported from your phone.</string>
     <string name="onphone_download">Download</string>
     <string name="onphone_get">Get</string>
     <string name="onphone_delete">Remove</string>
