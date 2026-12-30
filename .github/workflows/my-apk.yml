@@ -19,29 +19,6 @@ jobs:
           export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/27.2.12479018"
           native/build.sh
           tools/engine_for_gradle.sh
-      - name: GPU (Vulkan) engine for Mali
-        run: |
-          exec > >(tee -a "$RUNNER_TEMP/build.log") 2>&1
-          NDK="$ANDROID_HOME/ndk/27.2.12479018"
-          TC="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
-          git clone -q --depth 1 -b b12800 https://github.com/ggml-org/llama.cpp /tmp/llama
-          git -C /tmp/llama apply "$GITHUB_WORKSPACE/tools/mali-vulkan.patch"
-          git clone -q --depth 1 https://github.com/KhronosGroup/Vulkan-Headers /tmp/vkh
-          git clone -q --depth 1 https://github.com/KhronosGroup/SPIRV-Headers /tmp/spvh
-          cmake -S /tmp/spvh -B /tmp/spvh/build -DCMAKE_INSTALL_PREFIX=/tmp/spv
-          cmake --install /tmp/spvh/build
-          cmake -S /tmp/llama -B /tmp/vk -DCMAKE_TOOLCHAIN_FILE=$NDK/build/cmake/android.toolchain.cmake \
-            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-33 -DCMAKE_BUILD_TYPE=Release \
-            -DBUILD_SHARED_LIBS=OFF -DGGML_VULKAN=ON -DGGML_OPENMP=OFF -DGGML_NATIVE=OFF \
-            -DGGML_CPU_ARM_ARCH=armv8.2-a+dotprod -DLLAMA_CURL=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_BUILD_TESTS=OFF \
-            -DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384 \
-            -DVulkan_INCLUDE_DIR=/tmp/vkh/include \
-            -DVulkan_LIBRARY=$TC/sysroot/usr/lib/aarch64-linux-android/33/libvulkan.so \
-            -DVulkan_GLSLC_EXECUTABLE=$NDK/shader-tools/linux-x86_64/glslc \
-            -DSPIRV-Headers_DIR=/tmp/spv/share/cmake/SPIRV-Headers
-          cmake --build /tmp/vk --target llama-server -j"$(nproc)"
-          mkdir -p app/src/main/jniLibs/arm64-v8a
-          cp /tmp/vk/bin/llama-server app/src/main/jniLibs/arm64-v8a/libllama-server-vk.so
       - uses: actions/cache@v4
         with:
           path: my.jks
@@ -54,8 +31,9 @@ jobs:
           [ -f my.jks ] || keytool -genkeypair -keystore my.jks -storepass buddylocal -keypass buddylocal \
             -alias buddy -keyalg RSA -keysize 2048 -validity 10000 -dname CN=me
           BUDDY_KEYSTORE="$PWD/my.jks" ./gradlew --no-daemon assembleGithubRelease
-          cp app/build/outputs/apk/github/release/*.apk buddy-local.apk
-          unzip -l buddy-local.apk | grep libllama-server-vk.so
+          cp app/build/outputs/apk/github/release/*.apk buddy-local-3.1.0.apk
+          unzip -l buddy-local-3.1.0.apk | grep -q libbuddyengine.so
+          ! unzip -l buddy-local-3.1.0.apk | grep -q libllama-server-vk.so
       - name: Keep the APK and log in a private draft release
         if: always()
         env:
@@ -63,5 +41,5 @@ jobs:
         run: |
           sleep 3
           cp "$RUNNER_TEMP/build.log" build.log || touch build.log
-          gh release create "my-apk-${{ github.run_number }}" $(ls buddy-local.apk build.log 2>/dev/null) \
+          gh release create "my-apk-${{ github.run_number }}" $(ls buddy-local-3.1.0.apk build.log 2>/dev/null) \
             --draft --target "${{ github.sha }}" --title "My APK ${{ github.run_number }}" --notes "${{ job.status }}"
