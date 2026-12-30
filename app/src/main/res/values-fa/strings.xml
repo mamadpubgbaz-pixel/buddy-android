@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="main_new_chat">گفتگوی جدید</string>
-    <string name="main_status_ready">آماده · %1$s</string>
     <string name="main_status_setup">راه‌اندازی %1$d/%2$d</string>
     <string name="main_archived_back">بازگشت به گفتگوها</string>
     <string name="main_archived_open">گفتگوهای بایگانی‌شده</string>
@@ -14,7 +13,6 @@
     <string name="main_section_working">در حال کار</string>
     <string name="main_section_pinned">سنجاق‌شده</string>
     <string name="main_section_recent">اخیر</string>
-    <string name="main_section_archived">بایگانی (%1$d)</string>
     <string name="main_empty_title">هنوز گفتگویی نیست</string>
     <string name="chat_menu_rename">تغییر نام</string>
     <string name="chat_menu_unpin">برداشتن سنجاق</string>
@@ -46,9 +44,6 @@
     <string name="chat_effort">میزان تلاش</string>
     <string name="chat_model">مدل</string>
     <string name="chat_model_use">استفاده</string>
-    <string name="onphone_fact_private">هیچ‌چیز از گوشی خارج نمی‌شود</string>
-    <string name="onphone_fact_offline">بدون اینترنت کار می‌کند</string>
-    <string name="onphone_fact_simple">مناسب کارهای کوتاه و ساده</string>
     <string name="onphone_runs_on">اجرا روی</string>
     <string name="onphone_ran_on">دفعهٔ قبل: %s.</string>
     <string name="onphone_dev_auto">خودکار</string>
