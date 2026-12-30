@@ -57,6 +57,11 @@ final class Bubble extends Cards implements ChatHub.Listener {
     // collapsed
     private LinearLayout collapsed;
     private ImageView face;
+    /** The transparent Live2D waifu in the bubble, over the face box (null when off, or when WebView can't be made). */
+    private FrameLayout faceBox;
+    private android.webkit.WebView waifuView;
+    private DragListener drag;
+    private boolean waifuPaused;
     private TextView badge, pill;
     private ValueAnimator breathing;
     private RingView ring;
@@ -179,6 +184,8 @@ final class Bubble extends Cards implements ChatHub.Listener {
             }
         }
         if (breathing != null) breathing.cancel();
+        Waifu.release(waifuView);
+        waifuView = null;
         root.removeCallbacks(stripTick); // (one queued would paint the panel once more)
         stopTalk(); // (the waves have a window of their own)
         manualMic.close(); // (the mic's recording ends with the bubble; its words stay in the box)
@@ -204,7 +211,7 @@ final class Bubble extends Cards implements ChatHub.Listener {
         bubbleFrame.setPaddingRelative(dp(4), dp(4), dp(4), dp(4));
         bubbleFrame.setClipToPadding(false);
         bubbleFrame.setClipChildren(false);
-        FrameLayout faceBox = new FrameLayout(svc);
+        faceBox = new FrameLayout(svc);
         faceBox.setClipChildren(false);
         ring = new RingView(svc);
         ring.setVisibility(View.GONE);
@@ -272,7 +279,32 @@ final class Bubble extends Cards implements ChatHub.Listener {
             }
         });
 
-        face.setOnTouchListener(new DragListener());
+        drag = new DragListener();
+        face.setOnTouchListener(drag);
+        applyWaifu();
+    }
+
+    /** The Live2D head in the bubble: over the face box, with the same drag/listener as the face. */
+    private void applyWaifu() {
+        if (faceBox == null || face == null) return;
+        boolean on = Prefs.waifuBubble(svc);
+        if (on && waifuView == null) {
+            android.webkit.WebView w = Waifu.create(svc, true);
+            if (w != null) {
+                w.setLayoutParams(new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.CENTER));
+                w.setContentDescription(svc.getString(R.string.bubble_face_description));
+                if (drag != null) w.setOnTouchListener(drag);
+                faceBox.addView(w);
+                waifuView = w;
+                waifuPaused = false;
+            }
+        } else if (!on && waifuView != null) {
+            Waifu.release(waifuView);
+            waifuView = null;
+        }
+        if (face.getVisibility() != (waifuView != null ? View.INVISIBLE : View.VISIBLE)) {
+            face.setVisibility(waifuView != null ? View.INVISIBLE : View.VISIBLE);
+        }
     }
 
     private void buildPanel() {
@@ -1396,6 +1428,7 @@ final class Bubble extends Cards implements ChatHub.Listener {
 
     /** The bubble can be turned off in the app; it then only appears for approval cards. */
     void applyEnabled() {
+        applyWaifu();
         if (locked) manualMic.interrupt(); // the mic's recording pauses, also with a card up (the panel stays then)
         if (locked && expanded && pendingConfirm == null) collapse();
         // paused, it stays up (its pill resumes), unless the user dragged it onto ✕ during this pause (issue #72): then
@@ -1433,6 +1466,15 @@ final class Bubble extends Cards implements ChatHub.Listener {
             }
         }
         updateThumb();
+        if (waifuView != null) {
+            if (show && waifuPaused) {
+                waifuPaused = false;
+                waifuView.onResume();
+            } else if (!show && !waifuPaused) {
+                waifuPaused = true;
+                waifuView.onPause();
+            }
+        }
     }
 
     private boolean locked, controlling;
@@ -5369,6 +5411,7 @@ final class Bubble extends Cards implements ChatHub.Listener {
                             updateThumb();
                         });
                     } else {
+                        if (waifuView != null) Waifu.tap();
                         maybeTip();
                         // the user's choice: talk (listen with the chat closed, waves under the bubble, then send),
                         // the chat in the app, or the panel; a waiting card always opens the panel

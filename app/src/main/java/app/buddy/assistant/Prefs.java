@@ -1413,4 +1413,22 @@ final class Prefs {
     static void setWaiting(Context c, String json) {
         sp(c).edit().putString("waiting", json).apply();
     }
+
+    /** The transparent Live2D waifu behind the chat screen. */
+    static boolean waifuBg(Context c) {
+        return sp(c).getBoolean("waifu_bg", true);
+    }
+
+    static void setWaifuBg(Context c, boolean on) {
+        sp(c).edit().putBoolean("waifu_bg", on).apply();
+    }
+
+    /** The Live2D waifu head in the floating bubble instead of the drawn face. */
+    static boolean waifuBubble(Context c) {
+        return sp(c).getBoolean("waifu_bubble", true);
+    }
+
+    static void setWaifuBubble(Context c, boolean on) {
+        sp(c).edit().putBoolean("waifu_bubble", on).apply();
+    }
 }

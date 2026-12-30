@@ -874,6 +874,7 @@ final class Voice {
                 .replaceAll("https?://\\S+", link)
                 .trim();
         if (clean.isEmpty()) return;
+        Waifu.talking(true, clean.length()); // lips move while it reads, off by itself once it should be done
         if (Edition.ON_DEMAND_SERVICE) ReadAloud.begin(c.getApplicationContext());
         SpeechPause.begin(c);
         if ("elevenlabs".equals(Prefs.speechEngine(c)) && ElevenLabs.signedIn(c)) {
@@ -1170,6 +1171,7 @@ final class Voice {
     }
 
     static void stopSpeaking() {
+        Waifu.talking(false);
         sayGen++;
         sayPending = 0; // (the ones still finding their language belong to the stopped reading)
         pending.clear();

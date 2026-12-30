@@ -203,6 +203,9 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     private FullFeatures.ChatExtras extras;
     private Button recheck;
     private boolean resumed;
+    /** The transparent Live2D waifu behind the chat (null when off, or when WebView can't be made). */
+    private FrameLayout waifuFrame;
+    private android.webkit.WebView waifuView;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -694,6 +697,8 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         FrameLayout frame = new FrameLayout(this);
         frame.setBackgroundColor(BG);
         frame.setFitsSystemWindows(true);
+        waifuFrame = frame;
+        applyWaifu();
         frame.addView(root);
         setContentView(frame);
 
@@ -942,6 +947,8 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         if (stepFull != null) stepFull.resume();
         super.onResume();
         if (ses == null || isFinishing()) return;
+        applyWaifu();
+        if (waifuView != null) waifuView.onResume();
         hub.addListener(this);
         Account.addListener(agentsChanged);
         Account.of(ses.backend).refreshIfStale(this); // (its version, for the dot: cheap when it was looked at lately)
@@ -999,7 +1006,39 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             else MICS.remove(id);
         }
         if (ses != null && SCREENS.get(ses.id) == this) SCREENS.remove(ses.id);
+        Waifu.release(waifuView);
+        waifuView = null;
+        waifuFrame = null;
         super.onDestroy();
+    }
+
+    /** Shows or takes away the transparent Live2D waifu behind the chat; harmless when WebView can't be made. */
+    private void applyWaifu() {
+        if (waifuFrame == null || page == null) return;
+        boolean on = Prefs.waifuBg(this);
+        if (on && waifuView == null) {
+            android.webkit.WebView w = Waifu.create(this, false);
+            if (w != null) {
+                w.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                w.setOnTouchListener((v, e) -> true); // (touches belong to the chat above it)
+                waifuFrame.addView(w, 0);
+                waifuView = w;
+            }
+        } else if (!on && waifuView != null) {
+            Waifu.release(waifuView);
+            waifuView = null;
+        }
+        if (waifuView != null) waifuView.setVisibility(on ? View.VISIBLE : View.GONE);
+        page.setBackgroundColor(waifuView != null ? android.graphics.Color.TRANSPARENT : BG);
+    }
+
+    /** A setting of the floating bubble changed: it restyles (the waifu head comes or goes). */
+    private static void bubbleFollows() {
+        try {
+            ScreenLayer screen = BuddyCore.get().screen();
+            if (screen != null) screen.uiSettingsChanged();
+        } catch (Throwable ignored) {
+        }
     }
 
     /** A chat that's gone: its mic (and its listening, its bar) ends, and its kept box goes. */
@@ -1128,6 +1167,7 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         if (extras != null) extras.closeScreen(); // (its picture is fetched each second while it shows)
         if (livePane != null) livePane.close(); // (it keeps what it shows: nothing jumps when the chat is back)
         if (Waiting.listener == waitingChanged) Waiting.listener = null;
+        if (waifuView != null) waifuView.onPause();
         super.onPause();
     }
 
@@ -2864,6 +2904,16 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
             });
             gChat.addView(lead(incognito[0], icon(this, R.drawable.bd_incognito, MUTED, 22)), full());
         }
+        gChat.addView(lead(switchRow(this, getString(R.string.chat_waifu), getString(R.string.chat_waifu_info),
+                Prefs.waifuBg(this), on -> {
+                    Prefs.setWaifuBg(this, on);
+                    applyWaifu();
+                }), icon(this, R.drawable.ms_person, MUTED, 22)), full());
+        gChat.addView(lead(switchRow(this, getString(R.string.chat_waifu_bubble), getString(R.string.chat_waifu_bubble_info),
+                Prefs.waifuBubble(this), on -> {
+                    Prefs.setWaifuBubble(this, on);
+                    bubbleFollows();
+                }), icon(this, R.drawable.ms_auto_awesome, MUTED, 22)), full());
         // a group with nothing in it for this chat (a sub-agent's, another agent's): not shown
         for (LinearLayout g : new LinearLayout[]{gWork, gMay, gModel, gChat}) {
             if (g.getChildCount() > 0) continue;
