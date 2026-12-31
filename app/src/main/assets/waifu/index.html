@@ -6,7 +6,7 @@
 <title>waifu-loading</title>
 <style>
   html, body { margin:0; padding:0; width:100%; height:100%; background:transparent; overflow:hidden; }
-  canvas { display:block; background:transparent; }
+  #iki { position:fixed; left:0; top:0; width:100vw; height:100vh; display:block; background:transparent; }
   #scrim { position:fixed; inset:0; display:none; background: linear-gradient(180deg, rgba(8,10,22,0.62) 0%, rgba(8,10,22,0.30) 42%, rgba(8,10,22,0.66) 100%); }
   #scrim.on { display:block; }
   #glow { position:fixed; inset:0; display:none; background: radial-gradient(ellipse 70% 45% at 50% 78%, rgba(110,160,255,0.30), rgba(110,160,255,0.0) 70%); }
@@ -16,9 +16,8 @@
 <body>
 <div id="scrim"></div>
 <div id="glow"></div>
-<script src="lib/pixi.min.js"></script>
-<script src="lib/live2d.min.js"></script>
-<script src="lib/cubism2.js"></script>
+<canvas id="iki"></canvas>
+<script src="lib/iki-engine.js"></script>
 <script src="waifu.js"></script>
 </body>
 </html>

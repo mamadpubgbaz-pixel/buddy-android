@@ -327,11 +327,11 @@
     <string name="chat_follow_up_line">Nudges you if you don\'t answer: about 2 minutes after its reply, then every few minutes</string>
     <string name="chat_follow_up_info">After its reply, the agent sends a follow-up when you don\'t answer: the first about 2 minutes later, then every few minutes, as many as it decides (2 to 60). It stops the moment you write back, and works with the phone locked. You can turn it off here any time.</string>
     <!-- Switch in Chat options: the transparent Live2D character behind the chat. -->
-    <string name="chat_waifu">Live2D waifu</string>
-    <string name="chat_waifu_info">Transparent Live2D character behind the chat; lips move while Buddy reads replies aloud</string>
+    <string name="chat_waifu">Anime waifu</string>
+    <string name="chat_waifu_info">Transparent anime character behind the chat; lips move while Buddy reads replies aloud</string>
     <!-- Switch in Chat options: the Live2D character in the floating bubble. -->
     <string name="chat_waifu_bubble">Waifu in the bubble</string>
-    <string name="chat_waifu_bubble_info">Live2D head in the floating bubble instead of the drawn face</string>
+    <string name="chat_waifu_bubble_info">Anime head in the floating bubble instead of the drawn face</string>
     <!-- Section title in Chat options: apps where this chat's routine approvals need no card until its task ends. -->
     <string name="chat_allowed">Allowed without asking</string>
     <string name="chat_approvals">Approvals</string>

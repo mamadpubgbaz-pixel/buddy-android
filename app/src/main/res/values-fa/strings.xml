@@ -89,10 +89,10 @@
     <string name="chat_follow_up">پی‌گیری‌ها</string>
     <string name="chat_follow_up_line">اگر جواب ندهی یادآوری می‌کند: حدود ۲ دقیقه بعد از پاسخش، بعد هر چند دقیقه</string>
     <string name="chat_follow_up_info">بعد از پاسخش، اگر جواب ندهی دستیار پی‌گیری می‌فرستد: اولی حدود ۲ دقیقه بعد، بعد هر چند دقیقه، به تعدادی که خودش تشخیص می‌دهد (۲ تا ۶۰). لحظه‌ای که بنویسی متوقف می‌شود و با گوشی قفل هم کار می‌کند. هر وقت خواستی همین‌جا خاموشش کن.</string>
-    <string name="chat_waifu">وایفو Live2D</string>
-    <string name="chat_waifu_info">شخصیت شفاف Live2D پشت گفتگو؛ وقتی دستیار پاسخ‌ها را بلند می‌خواند لب‌هایش تکان می‌خورد</string>
+    <string name="chat_waifu">وایفو انیمه‌ای</string>
+    <string name="chat_waifu_info">شخصیت انیمه‌ای شفاف پشت گفتگو؛ وقتی دستیار پاسخ‌ها را بلند می‌خواند لب‌هایش تکان می‌خورد</string>
     <string name="chat_waifu_bubble">وایفو در حباب</string>
-    <string name="chat_waifu_bubble_info">سر Live2D در حباب شناور به‌جای چهرهٔ کشیده‌شده</string>
+    <string name="chat_waifu_bubble_info">سر انیمه‌ای در حباب شناور به‌جای چهرهٔ کشیده‌شده</string>
     <string name="tool_send_message">پیام چت</string>
     <string name="tool_send_message_info">به دستیار اجازه می‌دهد هنگام کار چند پیام کوتاه برایت بفرستد</string>
 </resources>
