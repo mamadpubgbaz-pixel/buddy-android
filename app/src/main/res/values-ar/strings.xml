@@ -946,6 +946,8 @@
     <string name="setup_tts_engine">محرّك تحويل النص إلى كلام</string>
     <string name="setup_tts_system_default">افتراضي النظام</string>
     <string name="setup_tts_engine_info">محرّك تحويل النص إلى كلام في الهاتف الذي يقرأ به Buddy الردود. «افتراضي النظام» يتبع المحرّك المختار في إعدادات الهاتف؛ وإذا اخترت محرّكًا هنا، يلتزم به Buddy.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">تسجيل الدخول إلى ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">تم تسجيل الدخول إلى ElevenLabs</string>
     <string name="voice_elevenlabs_cancel">إلغاء تسجيل الدخول</string>

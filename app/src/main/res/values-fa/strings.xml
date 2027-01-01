@@ -95,4 +95,6 @@
     <string name="chat_waifu_bubble_info">سر انیمه‌ای در حباب شناور به‌جای چهرهٔ کشیده‌شده</string>
     <string name="tool_send_message">پیام چت</string>
     <string name="tool_send_message_info">به دستیار اجازه می‌دهد هنگام کار چند پیام کوتاه برایت بفرستد</string>
+    <string name="setup_voice_rate">سرعت صدا</string>
+    <string name="setup_voice_rate_info">سرعت خواندن پاسخ‌ها با صدای گوشی. کندتر، راحت‌تر فهمیده می‌شود.</string>
 </resources>

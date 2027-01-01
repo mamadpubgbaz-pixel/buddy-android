@@ -683,6 +683,9 @@ final class WebSettings {
             engines.add(0, new String[]{"", t(R.string.setup_tts_system_default)});
             choice("tts", t(R.string.setup_tts_engine), t(R.string.setup_tts_engine_info), Prefs.ttsEngine(c),
                     engines.toArray(new String[0][]), v -> { Prefs.setTtsEngine(c, v); Voice.stopSpeaking(); });
+            choice("rate", t(R.string.setup_voice_rate), "", String.valueOf(Prefs.voiceRate(c)),
+                    new String[][]{{"60", "0.6×"}, {"75", "0.75×"}, {"90", "0.9×"}, {"100", "1.0×"}},
+                    v -> { Prefs.setVoiceRate(c, Integer.parseInt(v)); Voice.stopSpeaking(); });
         } else if ("chatgpt".equals(Prefs.speechEngine(c))) {
             choice("voice", "ChatGPT", "", Prefs.speechVoice(c), CodexSpeech.VOICES, v -> Prefs.setSpeechVoice(c, v));
         }

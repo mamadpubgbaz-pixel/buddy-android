@@ -919,6 +919,8 @@
     <string name="setup_tts_engine">Sprachausgabe-Engine</string>
     <string name="setup_tts_system_default">Systemstandard</string>
     <string name="setup_tts_engine_info">Die Engine auf dem Telefon, mit der Buddy Antworten vorliest. „Systemstandard“ richtet sich nach der Auswahl in den Telefoneinstellungen; wählst du hier eine Engine, bleibt Buddy dabei.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Bei ElevenLabs anmelden</string>
     <string name="voice_elevenlabs_signed_in">Bei ElevenLabs angemeldet</string>
     <string name="voice_elevenlabs_cancel">Anmeldung abbrechen</string>

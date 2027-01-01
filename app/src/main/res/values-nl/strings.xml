@@ -919,6 +919,8 @@
     <string name="setup_tts_engine">Tekst-naar-spraakengine</string>
     <string name="setup_tts_system_default">Systeemstandaard</string>
     <string name="setup_tts_engine_info">De engine op je telefoon waarmee Buddy antwoorden voorleest. Systeemstandaard volgt de keuze in de instellingen van de telefoon; kies je er hier een, dan blijft Buddy die gebruiken.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Inloggen bij ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">Ingelogd bij ElevenLabs</string>
     <string name="voice_elevenlabs_cancel">Inloggen annuleren</string>

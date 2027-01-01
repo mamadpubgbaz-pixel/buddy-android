@@ -1141,6 +1141,8 @@
     <string name="setup_tts_engine">文字转语音引擎</string>
     <string name="setup_tts_system_default">系统默认</string>
     <string name="setup_tts_engine_info">Buddy 朗读回复时使用的手机文字转语音引擎。“系统默认”跟随手机设置中选择的引擎；选定某个引擎后，Buddy 会一直使用它。</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">登录 ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">已登录 ElevenLabs</string>
     <string name="voice_elevenlabs_cancel">取消登录</string>

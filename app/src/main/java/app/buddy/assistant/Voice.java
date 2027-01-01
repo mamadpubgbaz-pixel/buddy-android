@@ -874,7 +874,8 @@ final class Voice {
                 .replaceAll("https?://\\S+", link)
                 .trim();
         if (clean.isEmpty()) return;
-        Waifu.talking(true, clean.length()); // lips move while it reads, off by itself once it should be done
+        // lips move while it reads, off by itself once it should be done (longer when the voice reads slower)
+        Waifu.talking(true, Math.round(clean.length() * 100f / Math.max(1, Prefs.voiceRate(c))));
         if (Edition.ON_DEMAND_SERVICE) ReadAloud.begin(c.getApplicationContext());
         SpeechPause.begin(c);
         if ("elevenlabs".equals(Prefs.speechEngine(c)) && ElevenLabs.signedIn(c)) {
@@ -1106,6 +1107,10 @@ final class Voice {
                         String region = region(loc.getLanguage());
                         tts.setLanguage(region.isEmpty() ? loc : new java.util.Locale(loc.getLanguage(), region));
                     }
+                }
+                try { // the user's chosen speed for the phone's voice (100 = the engine's own normal speed)
+                    tts.setSpeechRate(Math.max(0.1f, Math.min(2.0f, Prefs.voiceRate(c) / 100f)));
+                } catch (Exception ignored) {
                 }
                 tts.speak(text, TextToSpeech.QUEUE_ADD, new Bundle(), "buddy-" + System.nanoTime());
             });

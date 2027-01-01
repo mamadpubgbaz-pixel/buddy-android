@@ -1529,6 +1529,12 @@ public class SetupActivity extends Screen implements Account.Listener, RemoteSes
                     : (pinned.isEmpty() ? getString(R.string.setup_tts_system_default) + " · " + Voice.engineLabel(this, pkg)
                     : Voice.engineLabel(this, pkg));
             g.addView(linkRow(this, getString(R.string.setup_tts_engine), name, null, v -> ttsEngineSheet()));
+            pickRow(g, R.string.setup_voice_rate, null, getString(R.string.setup_voice_rate_info),
+                    new String[][]{{"60", "0.6×"}, {"75", "0.75×"}, {"90", "0.9×"}, {"100", "1.0×"}},
+                    String.valueOf(Prefs.voiceRate(this)), v -> {
+                        Prefs.setVoiceRate(this, Integer.parseInt(v));
+                        sample();
+                    });
         }
         if ("elevenlabs".equals(speech)) elevenLabsRows(g);
         if ("server".equals(speech)) speechServerRow(g);

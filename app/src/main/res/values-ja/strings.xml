@@ -910,6 +910,8 @@
     <string name="setup_tts_engine">テキスト読み上げエンジン</string>
     <string name="setup_tts_system_default">システムのデフォルト</string>
     <string name="setup_tts_engine_info">Buddy が返信を読み上げるときに使う、スマホのテキスト読み上げエンジンです。「システムのデフォルト」ではスマホの設定で選んだエンジンに従い、エンジンを選ぶと Buddy は常にそれを使います。</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">ElevenLabs にサインイン</string>
     <string name="voice_elevenlabs_signed_in">ElevenLabs にサインインしました</string>
     <string name="voice_elevenlabs_cancel">サインインをキャンセル</string>

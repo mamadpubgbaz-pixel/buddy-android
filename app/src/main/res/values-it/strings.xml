@@ -1149,6 +1149,8 @@
     <string name="setup_tts_engine">Motore di sintesi vocale</string>
     <string name="setup_tts_system_default">Predefinito di sistema</string>
     <string name="setup_tts_engine_info">Il motore di sintesi vocale del telefono con cui Buddy legge le risposte. «Predefinito di sistema» segue il motore scelto nelle impostazioni del telefono; se ne scegli uno, Buddy usa sempre quello.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Accedi a ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">Accesso a ElevenLabs effettuato</string>
     <string name="voice_elevenlabs_cancel">Annulla accesso</string>

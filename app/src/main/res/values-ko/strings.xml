@@ -910,6 +910,8 @@
     <string name="setup_tts_engine">텍스트 음성 변환(TTS) 엔진</string>
     <string name="setup_tts_system_default">시스템 기본값</string>
     <string name="setup_tts_engine_info">Buddy가 답변을 읽어 줄 때 쓰는 휴대폰의 텍스트 음성 변환(TTS) 엔진이에요. ‘시스템 기본값’은 휴대폰 설정에서 고른 엔진을 따르고, 엔진을 직접 고르면 Buddy는 항상 그 엔진을 써요.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">ElevenLabs에 로그인</string>
     <string name="voice_elevenlabs_signed_in">ElevenLabs에 로그인됨</string>
     <string name="voice_elevenlabs_cancel">로그인 취소</string>

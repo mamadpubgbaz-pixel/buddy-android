@@ -914,6 +914,8 @@
     <string name="setup_tts_engine">टेक्स्ट-टू-स्पीच इंजन</string>
     <string name="setup_tts_system_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="setup_tts_engine_info">फ़ोन का वह टेक्स्ट-टू-स्पीच इंजन जिससे Buddy जवाब पढ़कर सुनाता है. “सिस्टम डिफ़ॉल्ट” फ़ोन की सेटिंग में चुने गए इंजन का इस्तेमाल करता है; यहां कोई इंजन चुनने पर Buddy हमेशा वही इस्तेमाल करता है.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">ElevenLabs में साइन इन करें</string>
     <string name="voice_elevenlabs_signed_in">ElevenLabs में साइन इन हो गया</string>
     <string name="voice_elevenlabs_cancel">साइन-इन रद्द करें</string>

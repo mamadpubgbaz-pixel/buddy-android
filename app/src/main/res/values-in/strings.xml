@@ -1141,6 +1141,8 @@
     <string name="setup_tts_engine">Mesin text-to-speech</string>
     <string name="setup_tts_system_default">Default sistem</string>
     <string name="setup_tts_engine_info">Mesin text-to-speech ponsel yang dipakai Buddy untuk membacakan balasan. Default sistem mengikuti mesin yang dipilih di setelan ponsel; jika Anda memilih salah satu di sini, Buddy akan selalu memakainya.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Masuk ke ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">Sudah masuk ke ElevenLabs</string>
     <string name="voice_elevenlabs_cancel">Batalkan masuk</string>

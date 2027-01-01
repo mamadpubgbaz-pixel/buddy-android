@@ -1165,6 +1165,8 @@
     <string name="setup_tts_engine">Движок синтеза речи</string>
     <string name="setup_tts_system_default">Как в системе</string>
     <string name="setup_tts_engine_info">Движок синтеза речи на телефоне, которым Buddy читает ответы. «Как в системе» — тот, что выбран в настройках телефона; если выбрать другой здесь, Buddy всегда будет использовать его.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Войти в ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">Вход в ElevenLabs выполнен</string>
     <string name="voice_elevenlabs_cancel">Отменить вход</string>

@@ -1366,6 +1366,9 @@
     <string name="setup_tts_engine">Text-to-speech engine</string>
     <string name="setup_tts_system_default">System default</string>
     <string name="setup_tts_engine_info">The phone\'s text-to-speech engine Buddy reads replies with. System default follows the engine chosen in the phone\'s settings; picking one keeps Buddy on it.</string>
+    <!-- How fast the phone's text-to-speech reads replies aloud (percent of normal speed). -->
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Sign in to ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">Signed in to ElevenLabs</string>
     <string name="voice_elevenlabs_cancel">Cancel sign-in</string>

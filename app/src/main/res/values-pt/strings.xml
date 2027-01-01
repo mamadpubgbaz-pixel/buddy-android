@@ -1148,6 +1148,8 @@
     <string name="setup_tts_engine">Mecanismo de conversão de texto em voz</string>
     <string name="setup_tts_system_default">Padrão do sistema</string>
     <string name="setup_tts_engine_info">O mecanismo do telefone que o Buddy usa para ler as respostas. Padrão do sistema acompanha o que estiver definido nas configurações do telefone; se você escolher um, o Buddy fica com ele.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">Entrar no ElevenLabs</string>
     <string name="voice_elevenlabs_signed_in">Conectado ao ElevenLabs</string>
     <string name="voice_elevenlabs_cancel">Cancelar login</string>

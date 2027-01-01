@@ -922,6 +922,8 @@
     <string name="setup_tts_engine">Metin okuma motoru</string>
     <string name="setup_tts_system_default">Sistem varsayılanı</string>
     <string name="setup_tts_engine_info">Buddy\'nin yanıtları okurken kullandığı, telefondaki metin okuma motoru. Sistem varsayılanı, telefonun ayarlarında seçili motoru izler; buradan birini seçerseniz Buddy hep onu kullanır.</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">ElevenLabs’e giriş yap</string>
     <string name="voice_elevenlabs_signed_in">ElevenLabs’e giriş yapıldı</string>
     <string name="voice_elevenlabs_cancel">Girişi iptal et</string>

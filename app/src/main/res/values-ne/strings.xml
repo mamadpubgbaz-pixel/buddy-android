@@ -861,6 +861,8 @@
     <string name="setup_tts_engine">टेक्स्ट-टु-स्पिच इन्जिन</string>
     <string name="setup_tts_system_default">सिस्टमको पूर्वनिर्धारित</string>
     <string name="setup_tts_engine_info">Buddy ले जवाफ पढ्न प्रयोग गर्ने फोनको टेक्स्ट-टु-स्पिच इन्जिन। सिस्टमको पूर्वनिर्धारित राख्दा फोनको सेटिङमा छानिएको इन्जिन चल्छ; यहाँ एउटा छान्नुभयो भने Buddy ले सधैं त्यही प्रयोग गर्छ।</string>
+    <string name="setup_voice_rate">Voice speed</string>
+    <string name="setup_voice_rate_info">How fast the phone reads replies aloud. Slower is easier to follow.</string>
     <string name="voice_elevenlabs_sign_in">ElevenLabs मा साइन इन गर्नुहोस्</string>
     <string name="voice_elevenlabs_signed_in">ElevenLabs मा साइन इन भयो</string>
     <string name="voice_elevenlabs_cancel">साइन इन रद्द गर्नुहोस्</string>

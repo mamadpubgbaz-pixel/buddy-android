@@ -630,6 +630,15 @@ final class Prefs {
         sp(c).edit().putBoolean("speak", on).apply();
     }
 
+    /** How fast the phone's text-to-speech reads replies, in percent (100 = the engine's normal speed). */
+    static int voiceRate(Context c) {
+        return sp(c).getInt("voice_rate", 75);
+    }
+
+    static void setVoiceRate(Context c, int pct) {
+        sp(c).edit().putInt("voice_rate", pct).apply();
+    }
+
     /** After a card is read aloud, listen for the answer ("approve", "deny", an option). Off unless switched on. */
     static boolean voiceCards(Context c) {
         return sp(c).getBoolean("voice_cards", false);
