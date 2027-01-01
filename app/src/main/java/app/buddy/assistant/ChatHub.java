@@ -708,6 +708,7 @@ final class ChatHub {
                 if (hasLinux) um.linux.addAll(linux);
                 sessions.save(ses);
                 for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, um);
+                Waifu.onMessage(ses.id + ":u:" + (ses.messages.size() - 1), Kind.USER, text);
             }
         } finally {
             sendingTo = null;
@@ -1133,6 +1134,7 @@ final class ChatHub {
             if (sendingLinux != null) um.linux.addAll(sendingLinux);
             ses.autoMsgAt = ses.messages.size() - 1;
             for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, um);
+            Waifu.onMessage(ses.id + ":u:" + (ses.messages.size() - 1), Kind.USER, text);
             java.util.Map<String, AutoPlan.Mark> marks = Auto.marks(app);
             startWait(ses, AutoPlan.waiting(Auto.routes(app, ses), marks, System.currentTimeMillis()), marks);
             changed();
@@ -1226,7 +1228,10 @@ final class ChatHub {
             um.rule = true;
             sessions.save(ses);
         }
-        if (um != null) for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, um);
+        if (um != null) {
+            for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, um);
+            if (um.kind == Kind.USER) Waifu.onMessage(ses.id + ":u:" + (ses.messages.size() - 1), Kind.USER, um.text);
+        }
         startRun(ses);
         if (follow) ses.followRun = true; // (startRun cleared it; this run nudges the user instead of a message of theirs)
         if (!rule) ses.asked = new Sessions.Asked(ask, files, um);
@@ -3688,6 +3693,7 @@ final class ChatHub {
         foldThought(ses); // (one an earlier run left open, which never said it ended)
         answersOver(ses);
         ses.running = true;
+        Waifu.setMood("thinking");
         ses.stepsShown.clear();
         ses.stepsReported.clear();
         ses.phoneToolAt = 0; // (what its earlier run did says nothing about this one)
@@ -3737,6 +3743,7 @@ final class ChatHub {
     private void runEnded(Sessions.Session ses, boolean handed) {
         // (stopped with Send now: the chat works on at once with what the user added, so nothing says that it stopped)
         final boolean goesOn = goesOnWithNotes(ses, handed);
+        if (!goesOn) Waifu.setMood("idle");
         final boolean follow = ses.followRun; // (a follow-up's run, see sendFollowUp)
         ses.followRun = false;
         Prefs.setBusy(app, ses.id, false);
@@ -4417,6 +4424,9 @@ final class ChatHub {
             Voice.speak(app, text);
         Sessions.Msg m = ses.messages.get(ses.messages.size() - 1);
         for (Listener l : new ArrayList<>(listeners)) l.onMessage(ses, m);
+        if (kind == Kind.USER || kind == Kind.BUDDY) {
+            Waifu.onMessage(ses.id + (kind == Kind.USER ? ":u:" : ":b:") + (ses.messages.size() - 1), kind, text);
+        }
     }
 
     /** Files a chat's agent saved to Downloads (save_to_downloads), as attachments: its next reply shows them. */
@@ -4679,6 +4689,7 @@ final class ChatHub {
             }
             case "notify": return in.optString("text");
             case "send_message": return null; // (a bubble of its own in the chat: no step line for it)
+            case "waifu": return null;
             case "delegate": {
                 StringBuilder names = new StringBuilder();
                 org.json.JSONArray ts = in.optJSONArray("tasks");

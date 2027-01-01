@@ -306,6 +306,14 @@
     <string name="chat_effort">Úsilí</string>
     <string name="chat_effort_help">Auto nechá rozhodnout agenta. Vyšší přemýšlí déle a spotřebuje víc z vašeho předplatného.</string>
     <string name="chat_model">Model</string>
+    <string name="chat_waifu_size">Velikost v chatu</string>
+    <string name="chat_waifu_size_info">Jak velká se zobrazuje za chatem; změníš ji i pinch gestem</string>
+    <string name="chat_waifu_touch">Dotknout se jí</string>
+    <string name="chat_waifu_touch_info">Klepni jí na vlasy, tvář, ruku nebo nohy a zareaguje; jinde táhni pro posun</string>
+    <string name="chat_waifu_small">Malá</string>
+    <string name="chat_waifu_medium">Střední</string>
+    <string name="chat_waifu_large">Velká</string>
+    <string name="chat_waifu_full">Celá</string>
     <string name="chat_agent_help">Přepne tento chat od vaší další zprávy na jiného agenta. Ten dostane dosavadní konverzaci jako text, ne kroky a soubory, se kterými pracoval předchozí agent.</string>
     <string name="hub_agent_switched">Přepnuto na %1$s. S vaší další zprávou dostane dosavadní konverzaci.</string>
     <string name="hub_agent_later">Až tento běh skončí, přepne se na %1$s.</string>
@@ -1792,6 +1800,8 @@
     <string name="tool_take_photo_info">Otevře fotoaparát; fotku pořídíte vy</string>
     <string name="tool_notify">Stavový řádek</string>
     <string name="tool_notify_info">Ukazuje v bublině krátký řádek, zatímco agent pracuje</string>
+    <string name="tool_waifu">Reakce společnice</string>
+    <string name="tool_waifu_info">Umožní agentovi, aby anime společnice objala, se začervenala, usmála a další</string>
     <string name="tool_confirm">Žádost o vaše OK</string>
     <string name="tool_confirm_info">Schvalovací karta před odesláním, nákupem, smazáním nebo změnou</string>
     <string name="tool_ask">Otázka pro vás</string>

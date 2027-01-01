@@ -453,6 +453,14 @@
     <string name="chat_effort_help">Tự động để agent tự quyết. Mức cao hơn suy nghĩ lâu hơn và dùng nhiều hạn mức gói của bạn hơn.</string>
     <!-- Section label, shown in capitals, above the list of models. -->
     <string name="chat_model">Mô hình</string>
+    <string name="chat_waifu_size">Kích thước trong trò chuyện</string>
+    <string name="chat_waifu_size_info">Cô ấy hiện lớn cỡ nào sau cuộc trò chuyện; có thể chụm để đổi</string>
+    <string name="chat_waifu_touch">Chạm vào cô ấy</string>
+    <string name="chat_waifu_touch_info">Chạm vào tóc, má, tay hoặc chân để cô phản ứng; kéo chỗ khác để cuộn</string>
+    <string name="chat_waifu_small">Nhỏ</string>
+    <string name="chat_waifu_medium">Vừa</string>
+    <string name="chat_waifu_large">Lớn</string>
+    <string name="chat_waifu_full">Đầy đủ</string>
     <string name="chat_agent_help">Chuyển cuộc trò chuyện này sang tác nhân khác từ tin nhắn tiếp theo. Nó nhận cuộc trò chuyện đến giờ dưới dạng văn bản, không gồm các bước và tệp mà tác nhân trước đang nhớ.</string>
     <string name="hub_agent_switched">Đã chuyển sang %1$s. Nó nhận cuộc trò chuyện đến giờ cùng tin nhắn tiếp theo của bạn.</string>
     <string name="hub_agent_later">Chuyển sang %1$s khi lượt chạy này xong.</string>
@@ -2368,6 +2376,8 @@
     <string name="tool_take_photo_info">Mở camera; bạn tự chụp ảnh</string>
     <string name="tool_notify">Dòng trạng thái</string>
     <string name="tool_notify_info">Hiện một dòng ngắn trong bong bóng khi agent đang làm việc</string>
+    <string name="tool_waifu">Phản ứng bạn đồng hành</string>
+    <string name="tool_waifu_info">Cho phép tác nhân khiến bạn anime ôm, đỏ mặt, mỉm cười và hơn nữa</string>
     <string name="tool_confirm">Xin bạn đồng ý</string>
     <string name="tool_confirm_info">Thẻ duyệt trước khi gửi, mua, xóa hoặc thay đổi gì đó</string>
     <string name="tool_ask">Hỏi bạn một câu</string>

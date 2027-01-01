@@ -350,6 +350,14 @@
     <string name="chat_effort">Wysiłek</string>
     <string name="chat_effort_help">Przy Auto agent decyduje sam. Wyższe poziomy myślą dłużej i zużywają więcej limitu twojego planu.</string>
     <string name="chat_model">Model</string>
+    <string name="chat_waifu_size">Rozmiar w czacie</string>
+    <string name="chat_waifu_size_info">Jak duża pojawia się za czatem; można też zmienić szczypnięciem</string>
+    <string name="chat_waifu_touch">Dotknij jej</string>
+    <string name="chat_waifu_touch_info">Stuknij jej włosy, policzek, dłoń lub nogi, a zareaguje; przeciągnij gdzie indziej, aby przewinąć</string>
+    <string name="chat_waifu_small">Mała</string>
+    <string name="chat_waifu_medium">Średnia</string>
+    <string name="chat_waifu_large">Duża</string>
+    <string name="chat_waifu_full">Cała</string>
     <string name="chat_agent_help">Przekaż ten czat innemu agentowi od następnej wiadomości. Dostaje dotychczasową rozmowę jako tekst, bez kroków i plików, które miał w pamięci poprzedni agent.</string>
     <string name="hub_agent_switched">Przełączono na %1$s. Dostanie dotychczasową rozmowę z następną wiadomością.</string>
     <string name="hub_agent_later">Przełączy na %1$s po zakończeniu tego przebiegu.</string>
@@ -1927,6 +1935,8 @@
     <string name="tool_take_photo_info">Otwiera aparat; zdjęcie robisz ty</string>
     <string name="tool_notify">Linia stanu</string>
     <string name="tool_notify_info">Pokazuje krótką linię przy dymku, gdy agent pracuje</string>
+    <string name="tool_waifu">Reakcja towarzyszki</string>
+    <string name="tool_waifu_info">Pozwala agentowi sprawić, by towarzyszka anime przytuliła, zarumieniła się, uśmiechnęła i więcej</string>
     <string name="tool_confirm">Prośba o zgodę</string>
     <string name="tool_confirm_info">Karta zatwierdzenia przed wysłaniem, kupnem, usunięciem lub zmianą czegoś</string>
     <string name="tool_ask">Pytanie do ciebie</string>

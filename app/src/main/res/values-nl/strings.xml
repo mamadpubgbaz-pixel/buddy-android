@@ -339,6 +339,14 @@
     <string name="chat_effort">Inspanning</string>
     <string name="chat_effort_help">Met Auto beslist de agent zelf. Hogere niveaus denken langer na en verbruiken meer van je abonnement.</string>
     <string name="chat_model">Model</string>
+    <string name="chat_waifu_size">Grootte in chat</string>
+    <string name="chat_waifu_size_info">Hoe groot ze achter de chat verschijnt; ook aan te passen met knijpen</string>
+    <string name="chat_waifu_touch">Haar aanraken</string>
+    <string name="chat_waifu_touch_info">Tik op haar haar, wang, hand of benen en ze reageert; sleep elders om te scrollen</string>
+    <string name="chat_waifu_small">Klein</string>
+    <string name="chat_waifu_medium">Middel</string>
+    <string name="chat_waifu_large">Groot</string>
+    <string name="chat_waifu_full">Volledig</string>
     <string name="chat_agent_help">Geef deze chat vanaf je volgende bericht aan een andere agent. Die krijgt het gesprek tot nu toe als tekst, niet de stappen en bestanden die de andere agent in gedachten had.</string>
     <string name="hub_agent_switched">Overgeschakeld naar %1$s. Die krijgt het gesprek tot nu toe met je volgende bericht.</string>
     <string name="hub_agent_later">Schakelt over naar %1$s zodra deze run klaar is.</string>
@@ -1901,6 +1909,8 @@
     <string name="tool_take_photo_info">Opent de camera; jij maakt de foto</string>
     <string name="tool_notify">Statusregel</string>
     <string name="tool_notify_info">Toont een korte regel bij de bubbel terwijl een agent bezig is</string>
+    <string name="tool_waifu">Gezel-reactie</string>
+    <string name="tool_waifu_info">Laat de agent de animegezel laten knuffelen, blozen, glimlachen en meer</string>
     <string name="tool_confirm">Om je akkoord vragen</string>
     <string name="tool_confirm_info">De goedkeuringskaart vóór versturen, kopen, verwijderen of wijzigen</string>
     <string name="tool_ask">Je een vraag stellen</string>

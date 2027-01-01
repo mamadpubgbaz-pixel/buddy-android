@@ -408,6 +408,14 @@
     <string name="chat_effort_help">Auto membiarkan agen memutuskan. Makin tinggi, makin lama agen berpikir dan makin banyak kuota paket Anda terpakai.</string>
     <!-- Section label, shown in capitals, above the list of models. -->
     <string name="chat_model">Model</string>
+    <string name="chat_waifu_size">Ukuran di chat</string>
+    <string name="chat_waifu_size_info">Seberapa besar dia tampil di belakang chat; cubit juga bisa mengubahnya</string>
+    <string name="chat_waifu_touch">Sentuh dia</string>
+    <string name="chat_waifu_touch_info">Ketuk rambut, pipi, tangan, atau kakinya dan dia bereaksi; seret di tempat lain untuk menggulir</string>
+    <string name="chat_waifu_small">Kecil</string>
+    <string name="chat_waifu_medium">Sedang</string>
+    <string name="chat_waifu_large">Besar</string>
+    <string name="chat_waifu_full">Penuh</string>
     <string name="chat_agent_help">Alihkan chat ini ke agen lain mulai pesan berikutnya. Agen itu menerima percakapan sejauh ini sebagai teks, bukan langkah dan file yang diingat agen sebelumnya.</string>
     <string name="hub_agent_switched">Beralih ke %1$s. Ia menerima percakapan sejauh ini bersama pesan Anda berikutnya.</string>
     <string name="hub_agent_later">Beralih ke %1$s setelah proses ini selesai.</string>
@@ -2235,6 +2243,8 @@
     <string name="tool_take_photo_info">Membuka kamera; Anda yang mengambil fotonya</string>
     <string name="tool_notify">Baris status</string>
     <string name="tool_notify_info">Menampilkan baris pendek di gelembung selama agen bekerja</string>
+    <string name="tool_waifu">Reaksi teman</string>
+    <string name="tool_waifu_info">Memungkinkan agen membuat teman anime memeluk, tersipu, tersenyum, dan lainnya</string>
     <string name="tool_confirm">Minta persetujuan Anda</string>
     <string name="tool_confirm_info">Kartu persetujuan sebelum mengirim, membeli, menghapus, atau mengubah sesuatu</string>
     <string name="tool_ask">Ajukan pertanyaan</string>

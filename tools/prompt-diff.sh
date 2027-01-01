@@ -46,7 +46,9 @@ s/tap one to (install, sign in, update or remove it|update it, sign in or remove
 s/ With the \*\*memory\*\* skill on, [^.]*\.//
 s/^3\. (Each release has two identical APKs|In the app.s settings in Obtainium, set).*/3. <the APK to pick>/
 /- To say something to the user while you work, or to split a reply into a few short messages, call send_message/d
-/"name":"send_message"/d'
+/"name":"send_message"/d
+/- To show how your on-screen anime companion feels in chat, call waifu\(/d
+/"name":"waifu"/d'
 
 failed=0
 say() { # say <what> <same|a file with the difference>

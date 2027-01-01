@@ -1528,4 +1528,22 @@ final class Prefs {
     static void setWaifuBubble(Context c, boolean on) {
         sp(c).edit().putBoolean("waifu_bubble", on).apply();
     }
+
+    /** Size of the companion in the chat: 0 small, 1 medium, 2 large, 3 full. */
+    static int waifuSize(Context c) {
+        return sp(c).getInt("waifu_size", 1);
+    }
+
+    static void setWaifuSize(Context c, int v) {
+        sp(c).edit().putInt("waifu_size", v).apply();
+    }
+
+    /** Touching the companion in the chat (body zones, hugs and kisses) on or off. */
+    static boolean waifuTouch(Context c) {
+        return sp(c).getBoolean("waifu_touch", true);
+    }
+
+    static void setWaifuTouch(Context c, boolean on) {
+        sp(c).edit().putBoolean("waifu_touch", on).apply();
+    }
 }

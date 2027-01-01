@@ -202,6 +202,7 @@ final class Voice {
         MicServer.quiet = false;
         interrupted = false;
         stopSpeaking();
+        Waifu.setMood("listening");
         open = pause == EndOfSpeech.OFF && !held;
         pauseMs = open ? pause : Math.max(0, pause);
         final Listener e = endpoint(c, given), l = holdingScreen(e); // (e: what endpoint() watches, for unwatchOnError)
@@ -1219,6 +1220,7 @@ final class Voice {
 
     static void stopSpeaking() {
         Waifu.talking(false);
+        Waifu.setMood("idle");
         sayGen++;
         finding.clear(); // (the ones still finding their language belong to the stopped reading)
         pending.clear();

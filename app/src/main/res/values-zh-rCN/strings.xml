@@ -408,6 +408,14 @@
     <string name="chat_effort_help">“自动”由智能体自行决定。强度越高，思考越久，消耗的套餐额度也越多。</string>
     <!-- Section label, shown in capitals, above the list of models. -->
     <string name="chat_model">模型</string>
+    <string name="chat_waifu_size">聊天中的大小</string>
+    <string name="chat_waifu_size_info">她在聊天背景中显示的大小；也可以双指捏合调整</string>
+    <string name="chat_waifu_touch">触摸她</string>
+    <string name="chat_waifu_touch_info">点她的头发、脸颊、手或腿她会做出反应；在其他地方拖动可滚动</string>
+    <string name="chat_waifu_small">小</string>
+    <string name="chat_waifu_medium">中</string>
+    <string name="chat_waifu_large">大</string>
+    <string name="chat_waifu_full">全身</string>
     <string name="chat_agent_help">从下一条消息起把此聊天交给另一个智能体。它会以文本形式获得此前的对话，但不包括前一个智能体记住的步骤和文件。</string>
     <string name="hub_agent_switched">已切换到 %1$s。它会随你的下一条消息收到此前的对话。</string>
     <string name="hub_agent_later">本次运行结束后切换到 %1$s。</string>
@@ -2234,6 +2242,8 @@
     <string name="tool_take_photo_info">打开相机，由你来拍照</string>
     <string name="tool_notify">状态行</string>
     <string name="tool_notify_info">智能体工作时在气泡中显示一行简短文字</string>
+    <string name="tool_waifu">伙伴反应</string>
+    <string name="tool_waifu_info">让智能体让动漫伙伴拥抱、脸红、微笑等</string>
     <string name="tool_confirm">请你批准</string>
     <string name="tool_confirm_info">在发送、购买、删除或更改内容前弹出的批准卡片</string>
     <string name="tool_ask">向你提问</string>

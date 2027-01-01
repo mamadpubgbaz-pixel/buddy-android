@@ -412,6 +412,14 @@
     <string name="chat_effort_help">Auto laisse l\'agent décider. Plus le niveau est élevé, plus il réfléchit longtemps et plus il consomme de votre forfait.</string>
     <!-- Section label, shown in capitals, above the list of models. -->
     <string name="chat_model">Modèle</string>
+    <string name="chat_waifu_size">Taille dans le chat</string>
+    <string name="chat_waifu_size_info">Taille de son affichage derrière le chat ; modifiable aussi en pinçant</string>
+    <string name="chat_waifu_touch">La toucher</string>
+    <string name="chat_waifu_touch_info">Touchez ses cheveux, sa joue, sa main ou ses jambes pour qu\'elle réagisse ; faites glisser ailleurs pour défiler</string>
+    <string name="chat_waifu_small">Petite</string>
+    <string name="chat_waifu_medium">Moyenne</string>
+    <string name="chat_waifu_large">Grande</string>
+    <string name="chat_waifu_full">Entière</string>
     <string name="chat_agent_help">Passez cette discussion à un autre agent dès votre prochain message. Il reçoit la conversation en texte, pas les étapes ni les fichiers que l\'autre agent avait en tête.</string>
     <string name="hub_agent_switched">Passé à %1$s. Il reçoit la conversation avec votre prochain message.</string>
     <string name="hub_agent_later">Passe à %1$s une fois cette exécution terminée.</string>
@@ -2243,6 +2251,8 @@
     <string name="tool_take_photo_info">Ouvre l\'appareil photo ; c\'est vous qui prenez la photo</string>
     <string name="tool_notify">Ligne d\'état</string>
     <string name="tool_notify_info">Affiche une courte ligne dans la bulle pendant qu\'un agent travaille</string>
+    <string name="tool_waifu">Réaction de la compagne</string>
+    <string name="tool_waifu_info">Permet à l\'agent de faire câliner, rougir, sourire et plus la compagne anime</string>
     <string name="tool_confirm">Demander votre accord</string>
     <string name="tool_confirm_info">La carte d\'approbation avant d\'envoyer, d\'acheter, de supprimer ou de modifier</string>
     <string name="tool_ask">Vous poser une question</string>

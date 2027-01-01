@@ -334,6 +334,14 @@
     <string name="chat_effort">추론 강도</string>
     <string name="chat_effort_help">‘자동’은 에이전트가 알아서 정해요. 높을수록 더 오래 생각하고 플랜 사용량도 늘어나요.</string>
     <string name="chat_model">모델</string>
+    <string name="chat_waifu_size">채팅 크기</string>
+    <string name="chat_waifu_size_info">채팅 뒤에 보이는 크기입니다. 두 손가락으로도 바꿀 수 있습니다</string>
+    <string name="chat_waifu_touch">그녀를 만지기</string>
+    <string name="chat_waifu_touch_info">머리, 볼, 손, 다리를 탭하면 반응합니다. 스크롤은 다른 곳을 드래그하세요</string>
+    <string name="chat_waifu_small">작게</string>
+    <string name="chat_waifu_medium">보통</string>
+    <string name="chat_waifu_large">크게</string>
+    <string name="chat_waifu_full">전체</string>
     <string name="chat_agent_help">다음 메시지부터 이 채팅을 다른 에이전트로 바꿉니다. 지금까지의 대화는 텍스트로 전달되며, 이전 에이전트가 기억하던 단계와 파일은 전달되지 않습니다.</string>
     <string name="hub_agent_switched">%1$s(으)로 바꿨습니다. 다음 메시지와 함께 지금까지의 대화가 전달됩니다.</string>
     <string name="hub_agent_later">이 실행이 끝나면 %1$s(으)로 전환됩니다.</string>
@@ -1887,6 +1895,8 @@
     <string name="tool_take_photo_info">카메라를 열어요. 사진은 직접 찍어요</string>
     <string name="tool_notify">상태 줄</string>
     <string name="tool_notify_info">에이전트가 작업하는 동안 버블에 짧은 한 줄을 보여 줘요</string>
+    <string name="tool_waifu">동반자 반응</string>
+    <string name="tool_waifu_info">에이전트가 애니메이션 동반자를 안아주고, 수줍어하고, 웃게 할 수 있습니다</string>
     <string name="tool_confirm">승인 요청</string>
     <string name="tool_confirm_info">보내기, 구매, 삭제, 변경 전에 나오는 승인 카드</string>
     <string name="tool_ask">질문하기</string>

@@ -310,6 +310,14 @@
     <string name="chat_effort">प्रयास</string>
     <string name="chat_effort_help">स्वतः ले एजेन्टलाई आफैं निर्णय गर्न दिन्छ। उच्च ले बढी समय सोच्छ र तपाईंको प्लानको बढी हिस्सा प्रयोग गर्छ।</string>
     <string name="chat_model">मोडेल</string>
+    <string name="chat_waifu_size">च्याटमा आकार</string>
+    <string name="chat_waifu_size_info">च्याटको पछाडि उनी कति ठूली देखिन्छिन्; पिन्च गरेर पनि बदल्न सकिन्छ</string>
+    <string name="chat_waifu_touch">उनलाई छुनुहोस्</string>
+    <string name="chat_waifu_touch_info">उनको कपाल, गाला, हात वा खुट्टामा ट्याप गर्नुहोस्, उनी प्रतिक्रिया दिन्छिन्; स्क्रोल गर्न अन्त कतै तान्नुहोस्</string>
+    <string name="chat_waifu_small">सानो</string>
+    <string name="chat_waifu_medium">मध्यम</string>
+    <string name="chat_waifu_large">ठूलो</string>
+    <string name="chat_waifu_full">पूरा</string>
     <string name="chat_agent_help">तपाईंको अर्को सन्देशदेखि यो च्याटलाई अर्को एजेन्टमा बदल्नुहोस्। यसले अहिलेसम्मको कुराकानी पाठको रूपमा पाउँछ, अघिल्लो एजेन्टले ध्यानमा राखेका चरण र फाइलहरू होइन।</string>
     <string name="hub_agent_switched">%1$s मा बदलियो। तपाईंको अर्को सन्देशसँगै यसले अहिलेसम्मको कुराकानी पाउँछ।</string>
     <string name="hub_agent_later">यो काम सकिएपछि %1$s मा बदलिन्छ।</string>
@@ -1813,6 +1821,8 @@
     <string name="tool_take_photo_info">क्यामेरा खोल्छ; फोटो तपाईं खिच्नुहुन्छ</string>
     <string name="tool_notify">स्थिति लाइन</string>
     <string name="tool_notify_info">एजेन्टले काम गर्दा बबलमा छोटो लाइन देखाउँछ</string>
+    <string name="tool_waifu">साथीको प्रतिक्रिया</string>
+    <string name="tool_waifu_info">एजेन्टलाई एनिमे साथीलाई अँगालो हाल्न, लाजाउन, हाँस्न र अरू बनाउन दिन्छ</string>
     <string name="tool_confirm">तपाईंको स्वीकृति माग्नुहोस्</string>
     <string name="tool_confirm_info">पठाउने, किन्ने, मेटाउने वा कुरा बदल्नेअघिको स्वीकृति कार्ड</string>
     <string name="tool_ask">तपाईंलाई प्रश्न सोध्नुहोस्</string>

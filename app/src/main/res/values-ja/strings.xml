@@ -334,6 +334,14 @@
     <string name="chat_effort">思考レベル</string>
     <string name="chat_effort_help">「自動」ではエージェントが判断します。高くするほど長く考え、プランの使用量も増えます。</string>
     <string name="chat_model">モデル</string>
+    <string name="chat_waifu_size">チャットでのサイズ</string>
+    <string name="chat_waifu_size_info">チャットの後ろに表示される大きさ。ピンチでも変更できます</string>
+    <string name="chat_waifu_touch">彼女に触れる</string>
+    <string name="chat_waifu_touch_info">髪・頬・手・脚をタップすると反応します。スクロールは他の場所をドラッグ</string>
+    <string name="chat_waifu_small">小</string>
+    <string name="chat_waifu_medium">中</string>
+    <string name="chat_waifu_large">大</string>
+    <string name="chat_waifu_full">全身</string>
     <string name="chat_agent_help">次のメッセージからこのチャットを別のエージェントに切り替えます。これまでの会話はテキストとして渡されますが、前のエージェントが把握していた手順やファイルは渡されません。</string>
     <string name="hub_agent_switched">%1$s に切り替えました。次のメッセージと一緒にこれまでの会話が渡されます。</string>
     <string name="hub_agent_later">この実行が終わると %1$s に切り替わります。</string>
@@ -1888,6 +1896,8 @@
     <string name="tool_take_photo_info">カメラを開きます。撮影はあなたが行います</string>
     <string name="tool_notify">ステータス表示</string>
     <string name="tool_notify_info">エージェントの作業中、バブルに短い一行を表示します</string>
+    <string name="tool_waifu">相棒のリアクション</string>
+    <string name="tool_waifu_info">エージェントがアニメの相棒にハグ・照れ・笑顔などをさせられます</string>
     <string name="tool_confirm">承認を求める</string>
     <string name="tool_confirm_info">送信、購入、削除、変更の前に出る承認カード</string>
     <string name="tool_ask">質問する</string>

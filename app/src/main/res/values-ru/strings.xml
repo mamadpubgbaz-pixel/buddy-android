@@ -420,6 +420,14 @@
     <string name="chat_effort_help">«Авто» — агент решает сам. Чем выше уровень, тем дольше он думает и тем больше расходует лимит вашей подписки.</string>
     <!-- Section label, shown in capitals, above the list of models. -->
     <string name="chat_model">Модель</string>
+    <string name="chat_waifu_size">Размер в чате</string>
+    <string name="chat_waifu_size_info">Насколько крупно она видна за чатом; можно менять и щипком</string>
+    <string name="chat_waifu_touch">Прикоснуться к ней</string>
+    <string name="chat_waifu_touch_info">Нажмите на волосы, щёку, руку или ноги — она отреагирует; тяните в другом месте для прокрутки</string>
+    <string name="chat_waifu_small">Маленькая</string>
+    <string name="chat_waifu_medium">Средняя</string>
+    <string name="chat_waifu_large">Большая</string>
+    <string name="chat_waifu_full">Целиком</string>
     <string name="chat_agent_help">Передайте этот чат другому агенту со следующего сообщения. Он получит разговор до этого момента как текст, но не шаги и файлы, которые помнил прежний агент.</string>
     <string name="hub_agent_switched">Переключено на %1$s. Он получит разговор со следующим сообщением.</string>
     <string name="hub_agent_later">Переключится на %1$s, когда этот запуск завершится.</string>
@@ -2270,6 +2278,8 @@
     <string name="tool_take_photo_info">Открывает камеру; снимок делаете вы</string>
     <string name="tool_notify">Строка статуса</string>
     <string name="tool_notify_info">Показывает короткую строку у пузырька, пока агент работает</string>
+    <string name="tool_waifu">Реакция спутницы</string>
+    <string name="tool_waifu_info">Позволяет агенту заставить аниме-спутницу обнять, покраснеть, улыбнуться и не только</string>
     <string name="tool_confirm">Запрос согласия</string>
     <string name="tool_confirm_info">Карточка подтверждения перед отправкой, покупкой, удалением или изменением чего-либо</string>
     <string name="tool_ask">Вопрос вам</string>

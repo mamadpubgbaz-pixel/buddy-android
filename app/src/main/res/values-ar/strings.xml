@@ -352,6 +352,14 @@
     <string name="chat_effort">مستوى الجهد</string>
     <string name="chat_effort_help">مع «تلقائي» يقرر الوكيل بنفسه. المستويات الأعلى تفكر لمدة أطول وتستهلك قدرًا أكبر من اشتراكك.</string>
     <string name="chat_model">النموذج</string>
+    <string name="chat_waifu_size">الحجم في المحادثة</string>
+    <string name="chat_waifu_size_info">حجم ظهورها خلف المحادثة؛ يمكن تغييره بالقرص أيضًا</string>
+    <string name="chat_waifu_touch">المسها</string>
+    <string name="chat_waifu_touch_info">انقر على شعرها أو خدها أو يدها أو ساقيها فتتفاعل؛ اسحب في مكان آخر للتمرير</string>
+    <string name="chat_waifu_small">صغير</string>
+    <string name="chat_waifu_medium">متوسط</string>
+    <string name="chat_waifu_large">كبير</string>
+    <string name="chat_waifu_full">كامل</string>
     <string name="chat_agent_help">انقل هذه المحادثة إلى وكيل آخر ابتداءً من رسالتك التالية. يحصل على المحادثة حتى الآن كنص، لا على الخطوات والملفات التي كانت في ذهن الوكيل السابق.</string>
     <string name="hub_agent_switched">تم التبديل إلى %1$s. سيحصل على المحادثة حتى الآن مع رسالتك التالية.</string>
     <string name="hub_agent_later">سيتم التبديل إلى %1$s عند انتهاء هذا التشغيل.</string>
@@ -1944,6 +1952,8 @@
     <string name="tool_take_photo_info">تفتح الكاميرا؛ وأنت تلتقط الصورة</string>
     <string name="tool_notify">سطر الحالة</string>
     <string name="tool_notify_info">يعرض سطرًا قصيرًا في الفقاعة أثناء عمل الوكيل</string>
+    <string name="tool_waifu">تفاعل الرفيقة</string>
+    <string name="tool_waifu_info">يتيح للوكيل أن يجعل رفيقة الأنمي تعانق أو تخجل أو تبتسم وأكثر</string>
     <string name="tool_confirm">طلب موافقتك</string>
     <string name="tool_confirm_info">بطاقة الموافقة قبل الإرسال أو الشراء أو الحذف أو تغيير الأشياء</string>
     <string name="tool_ask">طرح سؤال عليك</string>

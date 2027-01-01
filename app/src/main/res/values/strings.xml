@@ -330,8 +330,16 @@
     <string name="chat_waifu">Anime waifu</string>
     <string name="chat_waifu_info">Transparent anime character behind the chat; lips move while Buddy reads replies aloud</string>
     <!-- Switch in Chat options: the Live2D character in the floating bubble. -->
-    <string name="chat_waifu_bubble">Waifu in the bubble</string>
-    <string name="chat_waifu_bubble_info">Anime head in the floating bubble instead of the drawn face</string>
+    <string name="chat_waifu_bubble">Anime companion on the floating icon</string>
+    <string name="chat_waifu_bubble_info">Show her full figure on the floating icon instead of the drawn face</string>
+    <string name="chat_waifu_size">Size in chat</string>
+    <string name="chat_waifu_size_info">How big she appears behind the chat; pinch her to change it too</string>
+    <string name="chat_waifu_touch">Touch her</string>
+    <string name="chat_waifu_touch_info">Tap her hair, cheek, hand or legs and she reacts; drag elsewhere to scroll</string>
+    <string name="chat_waifu_small">Small</string>
+    <string name="chat_waifu_medium">Medium</string>
+    <string name="chat_waifu_large">Large</string>
+    <string name="chat_waifu_full">Full</string>
     <!-- Section title in Chat options: apps where this chat's routine approvals need no card until its task ends. -->
     <string name="chat_allowed">Allowed without asking</string>
     <string name="chat_approvals">Approvals</string>
@@ -2646,6 +2654,8 @@
     <string name="tool_ask_info">A card with answers to pick from</string>
     <string name="tool_send_message">Chat message</string>
     <string name="tool_send_message_info">Lets the agent send you a few short messages while it works</string>
+    <string name="tool_waifu">Companion reaction</string>
+    <string name="tool_waifu_info">Lets the agent make the anime companion hug, blush, smile and more</string>
     <string name="tool_browser_open">Open a page</string>
     <string name="tool_browser_open_info">Opens a web page in the background browser</string>
     <string name="tool_browser_read">Read a page</string>

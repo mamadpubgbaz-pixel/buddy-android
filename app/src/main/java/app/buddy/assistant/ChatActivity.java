@@ -9,7 +9,10 @@ import android.text.Editable;
 import android.text.InputType;
 import android.text.TextWatcher;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.ScaleGestureDetector;
 import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.Button;
@@ -209,6 +212,13 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
     /** The transparent Live2D waifu behind the chat (null when off, or when WebView can't be made). */
     private FrameLayout waifuFrame;
     private android.webkit.WebView waifuView;
+    // touch: 0 nothing, 1 the companion has the gesture, 2 the chat has it and we forward the rest
+    private int waifuMode;
+    private boolean waifuDown, waifuPinched;
+    private float waifuDownX, waifuDownY, waifuScale = 0.75f;
+    private int waifuSlop;
+    private final java.util.List<MotionEvent> waifuBuffer = new java.util.ArrayList<>();
+    private ScaleGestureDetector waifuScaleDetector;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -1030,24 +1040,161 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         Waifu.release(waifuView);
         waifuView = null;
         waifuFrame = null;
+        waifuClearBuffer();
         super.onDestroy();
+    }
+
+    /** A copy of the touch moved into target's coordinates (for dispatching without the view tree). */
+    private MotionEvent waifuCopyFor(View target, MotionEvent ev) {
+        MotionEvent c = MotionEvent.obtain(ev);
+        int[] d = new int[2], t = new int[2];
+        getWindow().getDecorView().getLocationOnScreen(d);
+        target.getLocationOnScreen(t);
+        c.offsetLocation(d[0] - t[0], d[1] - t[1]);
+        return c;
+    }
+
+    private void waifuClearBuffer() {
+        for (MotionEvent e : waifuBuffer) e.recycle();
+        waifuBuffer.clear();
+    }
+
+    private final ScaleGestureDetector.SimpleOnScaleGestureListener waifuScaleListener =
+            new ScaleGestureDetector.SimpleOnScaleGestureListener() {
+                @Override
+                public boolean onScale(ScaleGestureDetector det) {
+                    if (!waifuDown) return false;
+                    waifuPinched = true;
+                    waifuScale = Math.max(0.35f, Math.min(1.25f, waifuScale * det.getScaleFactor()));
+                    Waifu.setScale(waifuScale);
+                    return true;
+                }
+
+                @Override
+                public void onScaleEnd(ScaleGestureDetector det) {
+                    if (!waifuPinched || !waifuDown) return;
+                    float[] factors = {0.55f, 0.75f, 0.92f, 1.0f};
+                    int best = 1;
+                    float dist = Float.MAX_VALUE;
+                    for (int i = 0; i < factors.length; i++) {
+                        float x = Math.abs(waifuScale - factors[i]);
+                        if (x < dist) {
+                            dist = x;
+                            best = i;
+                        }
+                    }
+                    Prefs.setWaifuSize(ChatActivity.this, best);
+                    waifuScale = factors[best];
+                    Waifu.setScale(ChatActivity.this);
+                }
+            };
+
+    /**
+     * Touches go to the chat wherever it has something to tap or scroll; on the companion's free area they reach her
+     * (a tap on a body zone), a pinch resizes her, and a drag becomes the chat's scroll after a few pixels.
+     */
+    @Override
+    public boolean dispatchTouchEvent(MotionEvent ev) {
+        if (waifuView == null || !Prefs.waifuTouch(this) || waifuFrame == null || page == null) {
+            return super.dispatchTouchEvent(ev);
+        }
+        if (waifuScaleDetector == null) {
+            waifuSlop = ViewConfiguration.get(this).getScaledTouchSlop();
+            waifuScaleDetector = new ScaleGestureDetector(this, waifuScaleListener);
+        }
+        int action = ev.getActionMasked();
+        if (action == MotionEvent.ACTION_DOWN) {
+            waifuClearBuffer();
+            waifuMode = 0;
+            waifuPinched = false;
+            MotionEvent cp = waifuCopyFor(page, ev);
+            boolean took = page.dispatchTouchEvent(cp);
+            cp.recycle();
+            if (took) { // the chat has the whole gesture
+                waifuMode = 2;
+                return true;
+            }
+            waifuMode = 1;
+            waifuDown = true;
+            waifuDownX = ev.getX();
+            waifuDownY = ev.getY();
+            waifuBuffer.add(waifuCopyFor(page, ev));
+            waifuScaleDetector.onTouchEvent(ev);
+            return true;
+        }
+        if (waifuMode == 2) { // the chat took the DOWN: forward the rest to it
+            MotionEvent cp = waifuCopyFor(page, ev);
+            page.dispatchTouchEvent(cp);
+            cp.recycle();
+            if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+                waifuMode = 0;
+                waifuDown = false;
+            }
+            return true;
+        }
+        if (waifuMode != 1) return super.dispatchTouchEvent(ev);
+        waifuScaleDetector.onTouchEvent(ev);
+        switch (action) {
+            case MotionEvent.ACTION_MOVE:
+                waifuBuffer.add(waifuCopyFor(page, ev));
+                if (!waifuPinched && ev.getPointerCount() == 1 && !waifuScaleDetector.isInProgress()) {
+                    float dx = ev.getX() - waifuDownX, dy = ev.getY() - waifuDownY;
+                    if (dx * dx + dy * dy > (float) waifuSlop * waifuSlop) {
+                        for (MotionEvent e : waifuBuffer) page.dispatchTouchEvent(e);
+                        waifuClearBuffer();
+                        waifuDown = false;
+                        waifuMode = 2;
+                    }
+                }
+                return true;
+            case MotionEvent.ACTION_POINTER_DOWN:
+            case MotionEvent.ACTION_POINTER_UP:
+                return true;
+            case MotionEvent.ACTION_UP:
+                if (!waifuPinched && !waifuScaleDetector.isInProgress() && waifuView != null) {
+                    int[] d = new int[2], w = new int[2];
+                    getWindow().getDecorView().getLocationOnScreen(d);
+                    waifuView.getLocationOnScreen(w);
+                    final float wx = ev.getX() + d[0] - w[0];
+                    final float wy = ev.getY() + d[1] - w[1];
+                    Waifu.touch(waifuView, wx, wy, zone -> {
+                        if (zone == null || "none".equals(zone)) Waifu.tap();
+                    });
+                }
+                waifuClearBuffer();
+                waifuMode = 0;
+                waifuDown = false;
+                waifuPinched = false;
+                return true;
+            case MotionEvent.ACTION_CANCEL:
+                waifuClearBuffer();
+                waifuMode = 0;
+                waifuDown = false;
+                waifuPinched = false;
+                return true;
+            default:
+                return true;
+        }
     }
 
     /** Shows or takes away the transparent Live2D waifu behind the chat; harmless when WebView can't be made. */
     private void applyWaifu() {
         if (waifuFrame == null || page == null) return;
         boolean on = Prefs.waifuBg(this);
+        waifuScale = Waifu.sizeFactor(Prefs.waifuSize(this));
         if (on && waifuView == null) {
-            android.webkit.WebView w = Waifu.create(this, false);
+            android.webkit.WebView w = Waifu.create(this, false, Waifu.sizeName(Prefs.waifuSize(this)));
             if (w != null) {
                 w.setLayoutParams(new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-                w.setOnTouchListener((v, e) -> true); // (touches belong to the chat above it)
                 waifuFrame.addView(w, 0);
                 waifuView = w;
             }
         } else if (!on && waifuView != null) {
             Waifu.release(waifuView);
             waifuView = null;
+            waifuClearBuffer();
+            waifuMode = 0;
+            waifuDown = false;
         }
         if (waifuView != null) waifuView.setVisibility(on ? View.VISIBLE : View.GONE);
         page.setBackgroundColor(waifuView != null ? android.graphics.Color.TRANSPARENT : BG);
@@ -2952,6 +3099,11 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
                     Prefs.setWaifuBubble(this, on);
                     bubbleFollows();
                 }), icon(this, R.drawable.ms_auto_awesome, MUTED, 22)), full());
+        gChat.addView(lead(linkRow(this, getString(R.string.chat_waifu_size), null, waifuSizeLabel(), v -> waifuSizeSheet()),
+                icon(this, R.drawable.ms_aspect_ratio, MUTED, 22)), full());
+        gChat.addView(lead(switchRow(this, getString(R.string.chat_waifu_touch), getString(R.string.chat_waifu_touch_info),
+                Prefs.waifuTouch(this), on -> Prefs.setWaifuTouch(this, on)),
+                icon(this, R.drawable.ms_touch_app, MUTED, 22)), full());
         // a group with nothing in it for this chat (a sub-agent's, another agent's): not shown
         for (LinearLayout g : new LinearLayout[]{gWork, gMay, gModel, gChat}) {
             if (g.getChildCount() > 0) continue;
@@ -4031,6 +4183,42 @@ public class ChatActivity extends Screen implements ChatHub.Listener, Browser.Li
         String err = CodexLive.start(this, ses);
         if (err != null) Toast.makeText(this, err, Toast.LENGTH_LONG).show();
         refresh();
+    }
+
+    /** The chosen size's name for the chat options row. */
+    private String waifuSizeLabel() {
+        switch (Prefs.waifuSize(this)) {
+            case 0:
+                return getString(R.string.chat_waifu_small);
+            case 2:
+                return getString(R.string.chat_waifu_large);
+            case 3:
+                return getString(R.string.chat_waifu_full);
+            case 1:
+            default:
+                return getString(R.string.chat_waifu_medium);
+        }
+    }
+
+    /** How big the companion is shown in the chat. */
+    private void waifuSizeSheet() {
+        LinearLayout c = column(this);
+        final Dialog[] d = new Dialog[1];
+        int cur = Prefs.waifuSize(this);
+        int[] labels = {R.string.chat_waifu_small, R.string.chat_waifu_medium, R.string.chat_waifu_large, R.string.chat_waifu_full};
+        for (int i = 0; i < labels.length; i++) {
+            final int pick = i;
+            LinearLayout r = pickRow(i == cur, getString(labels[i]), "", false);
+            r.setOnClickListener(v -> {
+                Prefs.setWaifuSize(this, pick);
+                waifuScale = Waifu.sizeFactor(pick);
+                Waifu.setScale(this);
+                d[0].dismiss();
+            });
+            c.addView(r, full());
+        }
+        d[0] = bottomSheet(this, c);
+        d[0].show();
     }
 
     /** Long-press the mic: which of your languages to listen for (and live voice). */

@@ -411,6 +411,14 @@
     <string name="chat_effort_help">Auto deja que el agente decida. Los niveles más altos piensan más y consumen más de tu plan.</string>
     <!-- Section label, shown in capitals, above the list of models. -->
     <string name="chat_model">Modelo</string>
+    <string name="chat_waifu_size">Tamaño en el chat</string>
+    <string name="chat_waifu_size_info">Qué tan grande aparece tras el chat; también puedes cambiarlo pellizcando</string>
+    <string name="chat_waifu_touch">Tocarla</string>
+    <string name="chat_waifu_touch_info">Toca su pelo, mejilla, mano o piernas y reacciona; arrastra en otro sitio para desplazarte</string>
+    <string name="chat_waifu_small">Pequeña</string>
+    <string name="chat_waifu_medium">Mediana</string>
+    <string name="chat_waifu_large">Grande</string>
+    <string name="chat_waifu_full">Completa</string>
     <string name="chat_agent_help">Pasa este chat a otro agente desde tu próximo mensaje. Recibe la conversación como texto, no los pasos ni los archivos que el otro agente tenía en mente.</string>
     <string name="hub_agent_switched">Cambiado a %1$s. Recibe la conversación con tu próximo mensaje.</string>
     <string name="hub_agent_later">Cambia a %1$s cuando termine esta ejecución.</string>
@@ -2242,6 +2250,8 @@
     <string name="tool_take_photo_info">Abre la cámara; tú haces la foto</string>
     <string name="tool_notify">Línea de estado</string>
     <string name="tool_notify_info">Muestra una línea corta en la burbuja mientras un agente trabaja</string>
+    <string name="tool_waifu">Reacción de la compañera</string>
+    <string name="tool_waifu_info">Permite al agente hacer que la compañera anime abrace, se sonroje, sonría y más</string>
     <string name="tool_confirm">Pedir tu aprobación</string>
     <string name="tool_confirm_info">La tarjeta de aprobación antes de enviar, comprar, eliminar o cambiar algo</string>
     <string name="tool_ask">Hacerte una pregunta</string>

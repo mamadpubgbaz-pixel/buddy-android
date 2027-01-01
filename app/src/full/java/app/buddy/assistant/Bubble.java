@@ -285,14 +285,31 @@ final class Bubble extends Cards implements ChatHub.Listener {
         applyWaifu();
     }
 
-    /** The Live2D head in the bubble: over the face box, with the same drag/listener as the face. */
+    /** Resizes the face box (and its column) between the drawn 74dp face and the 64x120dp full-body companion. */
+    private void waifuSizeBox(int w, int h) {
+        android.view.ViewGroup.LayoutParams flp = faceBox.getLayoutParams();
+        if (flp != null) {
+            flp.width = dp(w);
+            flp.height = dp(h);
+            faceBox.setLayoutParams(flp);
+        }
+        android.view.View parent = (android.view.View) faceBox.getParent();
+        if (parent != null && parent.getLayoutParams() != null) {
+            android.view.ViewGroup.LayoutParams plp = parent.getLayoutParams();
+            plp.width = dp(w);
+            plp.height = dp(h);
+            parent.setLayoutParams(plp);
+        }
+    }
+
+    /** The full-body companion in the bubble: over the face box, with the same drag/listener as the face. */
     private void applyWaifu() {
         if (faceBox == null || face == null) return;
         boolean on = Prefs.waifuBubble(svc);
         if (on && waifuView == null) {
             android.webkit.WebView w = Waifu.create(svc, true);
             if (w != null) {
-                w.setLayoutParams(new FrameLayout.LayoutParams(dp(74), dp(74), Gravity.CENTER));
+                w.setLayoutParams(new FrameLayout.LayoutParams(dp(64), dp(120), Gravity.CENTER));
                 w.setContentDescription(svc.getString(R.string.bubble_face_description));
                 if (drag != null) w.setOnTouchListener(drag);
                 faceBox.addView(w);
@@ -306,6 +323,7 @@ final class Bubble extends Cards implements ChatHub.Listener {
         if (face.getVisibility() != (waifuView != null ? View.INVISIBLE : View.VISIBLE)) {
             face.setVisibility(waifuView != null ? View.INVISIBLE : View.VISIBLE);
         }
+        waifuSizeBox(waifuView != null ? 64 : 74, waifuView != null ? 120 : 74);
     }
 
     private void buildPanel() {
@@ -5463,7 +5481,15 @@ final class Bubble extends Cards implements ChatHub.Listener {
                             updateThumb();
                         });
                     } else {
-                        if (waifuView != null) Waifu.tap();
+                        if (waifuView != null) {
+                            int[] wl = new int[2], vl = new int[2];
+                            waifuView.getLocationOnScreen(wl);
+                            v.getLocationOnScreen(vl);
+                            Waifu.touch(waifuView, e.getX() + vl[0] - wl[0], e.getY() + vl[1] - wl[1],
+                                    zone -> {
+                                        if (zone == null || "none".equals(zone)) Waifu.tap();
+                                    });
+                        }
                         maybeTip();
                         // the user's choice: talk (listen with the chat closed, waves under the bubble, then send),
                         // the chat in the app, or the panel; a waiting card always opens the panel

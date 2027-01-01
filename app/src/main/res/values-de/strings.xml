@@ -339,6 +339,14 @@
     <string name="chat_effort">Aufwand</string>
     <string name="chat_effort_help">Bei Auto entscheidet der Agent. Höhere Stufen denken länger und verbrauchen mehr von deinem Abo.</string>
     <string name="chat_model">Modell</string>
+    <string name="chat_waifu_size">Größe im Chat</string>
+    <string name="chat_waifu_size_info">Wie groß sie hinter dem Chat erscheint; auch per Pinch-Geste änderbar</string>
+    <string name="chat_waifu_touch">Sie berühren</string>
+    <string name="chat_waifu_touch_info">Tippe auf Haare, Wange, Hand oder Beine und sie reagiert; ziehe woanders zum Scrollen</string>
+    <string name="chat_waifu_small">Klein</string>
+    <string name="chat_waifu_medium">Mittel</string>
+    <string name="chat_waifu_large">Groß</string>
+    <string name="chat_waifu_full">Ganz</string>
     <string name="chat_agent_help">Gib diesen Chat ab deiner nächsten Nachricht an einen anderen Agenten. Er bekommt das bisherige Gespräch als Text, nicht die Schritte und Dateien, die der andere Agent im Kopf hatte.</string>
     <string name="hub_agent_switched">Zu %1$s gewechselt. Er bekommt das bisherige Gespräch mit deiner nächsten Nachricht.</string>
     <string name="hub_agent_later">Wechselt zu %1$s, sobald dieser Lauf fertig ist.</string>
@@ -1902,6 +1910,8 @@
     <string name="tool_take_photo_info">Öffnet die Kamera; du machst das Foto</string>
     <string name="tool_notify">Statuszeile</string>
     <string name="tool_notify_info">Zeigt eine kurze Zeile in der Bubble, während ein Agent arbeitet</string>
+    <string name="tool_waifu">Begleiter-Reaktion</string>
+    <string name="tool_waifu_info">Erlaubt dem Agenten, die Anime-Begleiterin umarmen, erröten, lächeln und mehr zu lassen</string>
     <string name="tool_confirm">Nach deinem OK fragen</string>
     <string name="tool_confirm_info">Die Freigabekarte vor dem Senden, Kaufen, Löschen oder Ändern</string>
     <string name="tool_ask">Dir eine Frage stellen</string>

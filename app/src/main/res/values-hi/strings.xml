@@ -336,6 +336,14 @@
     <string name="chat_effort">प्रयास का स्तर</string>
     <string name="chat_effort_help">“ऑटो” में एजेंट खुद तय करता है. ऊंचे स्तर ज़्यादा देर सोचते हैं और आपके प्लान का ज़्यादा हिस्सा इस्तेमाल करते हैं.</string>
     <string name="chat_model">मॉडल</string>
+    <string name="chat_waifu_size">चैट में आकार</string>
+    <string name="chat_waifu_size_info">चैट के पीछे वह कितनी बड़ी दिखती है; पिंच करके भी बदल सकते हैं</string>
+    <string name="chat_waifu_touch">उसे छुएँ</string>
+    <string name="chat_waifu_touch_info">उसके बाल, गाल, हाथ या पैरों पर टैप करें और वह प्रतिक्रिया देती है; स्क्रॉल के लिए कहीं और खींचें</string>
+    <string name="chat_waifu_small">छोटा</string>
+    <string name="chat_waifu_medium">मध्यम</string>
+    <string name="chat_waifu_large">बड़ा</string>
+    <string name="chat_waifu_full">पूरा</string>
     <string name="chat_agent_help">अगले संदेश से इस चैट को किसी दूसरे एजेंट पर ले जाएँ. उसे अब तक की बातचीत टेक्स्ट के रूप में मिलती है, पिछले एजेंट के कदम और फ़ाइलें नहीं.</string>
     <string name="hub_agent_switched">%1$s पर बदला गया. अगले संदेश के साथ उसे अब तक की बातचीत मिलेगी.</string>
     <string name="hub_agent_later">यह रन पूरा होने पर %1$s पर स्विच होगा।</string>
@@ -1896,6 +1904,8 @@
     <string name="tool_take_photo_info">कैमरा खोलता है; फ़ोटो आप लेते हैं</string>
     <string name="tool_notify">स्टेटस लाइन</string>
     <string name="tool_notify_info">एजेंट के काम करते समय बबल में एक छोटी लाइन दिखाता है</string>
+    <string name="tool_waifu">साथी की प्रतिक्रिया</string>
+    <string name="tool_waifu_info">एजेंट को एनिमे साथी से गले मिलवाने, शरमाने, मुस्कुराने और बहुत कुछ करवाने देता है</string>
     <string name="tool_confirm">आपकी मंज़ूरी मांगें</string>
     <string name="tool_confirm_info">भेजने, खरीदने, मिटाने या कुछ बदलने से पहले मंज़ूरी कार्ड</string>
     <string name="tool_ask">आपसे सवाल पूछें</string>

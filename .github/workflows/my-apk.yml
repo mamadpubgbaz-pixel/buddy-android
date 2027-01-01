@@ -31,9 +31,9 @@ jobs:
           [ -f my.jks ] || keytool -genkeypair -keystore my.jks -storepass buddylocal -keypass buddylocal \
             -alias buddy -keyalg RSA -keysize 2048 -validity 10000 -dname CN=me
           BUDDY_KEYSTORE="$PWD/my.jks" ./gradlew --no-daemon assembleGithubRelease
-          cp app/build/outputs/apk/github/release/*.apk buddy-local-3.1.0.apk
-          unzip -l buddy-local-3.1.0.apk | grep -q libbuddyengine.so
-          ! unzip -l buddy-local-3.1.0.apk | grep -q libllama-server-vk.so
+          cp app/build/outputs/apk/github/release/*.apk buddy-local-3.1.1.apk
+          unzip -l buddy-local-3.1.1.apk | grep -q libbuddyengine.so
+          ! unzip -l buddy-local-3.1.1.apk | grep -q libllama-server-vk.so
       - name: Keep the APK and log in a private draft release
         if: always()
         env:
@@ -41,5 +41,5 @@ jobs:
         run: |
           sleep 3
           cp "$RUNNER_TEMP/build.log" build.log || touch build.log
-          gh release create "my-apk-${{ github.run_number }}" $(ls buddy-local-3.1.0.apk build.log 2>/dev/null) \
+          gh release create "my-apk-${{ github.run_number }}" $(ls buddy-local-3.1.1.apk build.log 2>/dev/null) \
             --draft --target "${{ github.sha }}" --title "My APK ${{ github.run_number }}" --notes "${{ job.status }}"
