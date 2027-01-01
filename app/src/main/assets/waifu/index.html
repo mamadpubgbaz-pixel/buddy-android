@@ -6,17 +6,39 @@
 <title>waifu-loading</title>
 <style>
   html, body { margin:0; padding:0; width:100%; height:100%; background:transparent; overflow:hidden; }
-  #iki { position:fixed; left:0; top:0; width:100vw; height:100vh; display:block; background:transparent; }
-  #scrim { position:fixed; inset:0; display:none; background: linear-gradient(180deg, rgba(8,10,22,0.62) 0%, rgba(8,10,22,0.30) 42%, rgba(8,10,22,0.66) 100%); }
+  #iki { position:fixed; left:0; top:0; width:100vw; height:100vh; display:block; background:transparent; z-index:2; }
+  #scrim { position:fixed; inset:0; display:none; z-index:1; background: linear-gradient(180deg, rgba(8,10,22,0.74) 0%, rgba(8,10,22,0.38) 46%, rgba(8,10,22,0.72) 100%); }
   #scrim.on { display:block; }
-  #glow { position:fixed; inset:0; display:none; background: radial-gradient(ellipse 70% 45% at 50% 78%, rgba(110,160,255,0.30), rgba(110,160,255,0.0) 70%); }
+  #glow { position:fixed; inset:0; display:none; z-index:1; background: radial-gradient(ellipse 70% 45% at 50% 62%, rgba(110,160,255,0.30), rgba(110,160,255,0.0) 70%); }
   #glow.on { display:block; }
+  #fx { position:fixed; inset:0; z-index:3; pointer-events:none; overflow:hidden; }
+  #fx .heart, #fx .kiss {
+    position:absolute; left:50%; top:58%; transform:translate(-50%,-50%);
+    font-size:34px; line-height:1; user-select:none; -webkit-user-select:none;
+    text-shadow:0 0 14px rgba(255,110,170,0.9), 0 0 28px rgba(255,150,200,0.55);
+    animation:floatUp 1.5s ease-out forwards;
+  }
+  #fx .heart { color:#ff7fb2; }
+  #fx .kiss { color:#ff5c9a; font-size:42px; animation:popHeart 1.6s ease-out forwards; }
+  #fx .heart.small { font-size:22px; opacity:0.9; }
+  @keyframes floatUp {
+    0%   { opacity:0; transform:translate(-50%,-50%) scale(0.4) rotate(-8deg); }
+    18%  { opacity:1; transform:translate(-50%,-62%) scale(1.15) rotate(4deg); }
+    100% { opacity:0; transform:translate(-50%,-190%) scale(0.85) rotate(-6deg); }
+  }
+  @keyframes popHeart {
+    0%   { opacity:0; transform:translate(-50%,-50%) scale(0.3); }
+    20%  { opacity:1; transform:translate(-50%,-60%) scale(1.3) rotate(6deg); }
+    55%  { opacity:1; transform:translate(-50%,-72%) scale(1.0) rotate(-4deg); }
+    100% { opacity:0; transform:translate(-50%,-140%) scale(0.9) rotate(2deg); }
+  }
 </style>
 </head>
 <body>
 <div id="scrim"></div>
 <div id="glow"></div>
 <canvas id="iki"></canvas>
+<div id="fx"></div>
 <script src="lib/iki-engine.js"></script>
 <script src="waifu.js"></script>
 </body>
